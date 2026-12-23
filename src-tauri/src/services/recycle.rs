@@ -1,5 +1,5 @@
-//! Moves files to the Recycle Bin through the Windows shell. The only unsafe code
-//! in Rebyte: the shell has no safe interface for this.
+//! Moves files to the Recycle Bin through the Windows shell, which has no
+//! safe interface for this.
 #![allow(unsafe_code)]
 
 use std::{fs, io, path::Path};
@@ -7,10 +7,7 @@ use std::{fs, io, path::Path};
 use windows::{
     Win32::{
         Foundation::E_ABORT,
-        System::Com::{
-            CLSCTX_ALL, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoCreateInstance,
-            CoInitializeEx, CoUninitialize,
-        },
+        System::Com::{CLSCTX_ALL, CoCreateInstance},
         UI::Shell::{
             FOF_NO_UI, FOFX_ADDUNDORECORD, FOFX_RECYCLEONDELETE, FileOperation, IFileOperation,
             IFileOperationProgressSink, IFileOperationProgressSink_Impl, IShellItem,
@@ -21,6 +18,7 @@ use windows::{
     core::{HRESULT, HSTRING, PCWSTR, Ref, Result, implement},
 };
 
+use super::com::Com;
 use crate::models::BinInfo;
 
 /// What is in the bins of all drives.
@@ -37,15 +35,12 @@ pub fn info() -> Result<BinInfo> {
     })
 }
 
-/// Keeps COM running on the current thread, which should do nothing else.
-pub struct RecycleBin(());
+/// Holds COM, which has to keep running while the bin is used.
+pub struct RecycleBin(Com);
 
 impl RecycleBin {
     pub fn open() -> Result<Self> {
-        // SAFETY: matched by CoUninitialize in Drop, on the same thread because the
-        // raw COM state is never sent anywhere.
-        unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) }.ok()?;
-        Ok(Self(()))
+        Com::start().map(Self)
     }
 
     /// True when the item is gone from its place. Never deletes permanently: what the
@@ -71,13 +66,6 @@ impl RecycleBin {
             operation.DeleteItem(&item, &guard)?;
             operation.PerformOperations()
         }
-    }
-}
-
-impl Drop for RecycleBin {
-    fn drop(&mut self) {
-        // SAFETY: matches the successful CoInitializeEx in `open`.
-        unsafe { CoUninitialize() };
     }
 }
 
