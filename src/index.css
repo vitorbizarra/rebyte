@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  src: url("./assets/fonts/JetBrainsMonoNL-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 500;
+  src: url("./assets/fonts/JetBrainsMonoNL-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 700;
+  src: url("./assets/fonts/JetBrainsMonoNL-Bold.woff2") format("woff2");
+}
+
+@theme {
+  --color-*: initial;
+  --color-bg: #101311;
+  --color-surface: #181d19;
+  --color-elevated: #242b25;
+  --color-line: #303a31;
+  --color-accent: #72db99;
+  --color-ink: #d5ded6;
+  --color-muted: #818d83;
+  /* Status only, and always next to a text label. */
+  --color-warn: #e8b04b;
+  --color-danger: #e5645a;
+
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* 12 / 13 / 15 / 20 / 32. Nothing smaller than 12px. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 2rem;
+  --text-xl--line-height: 2.25rem;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-mono text-sm text-ink antialiased;
+    cursor: default;
+    user-select: none;
+  }
+  button:not(:disabled) {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+  * {
+    scrollbar-color: var(--color-line) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* The mark's eight bits light up in turn while something is loading. */
+@keyframes bit {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+.ring-spin rect {
+  animation: bit 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
