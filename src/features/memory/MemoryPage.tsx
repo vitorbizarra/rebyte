@@ -2,12 +2,14 @@ import { HistoryChart } from "../../components/charts/HistoryChart";
 import { Meter } from "../../components/charts/Meter";
 import { Page } from "../../components/layout/Page";
 import { Panel } from "../../components/ui/Panel";
-import { NotBuilt, ResourceView } from "../../components/ui/States";
+import { ResourceView } from "../../components/ui/States";
 import { useSystem } from "../../hooks/useSystem";
 import { formatPercent, memoryLevel, percentOf } from "../../lib/format";
+import type { ProcessInfo } from "../../types/system";
 import { MemoryFigures } from "./MemoryFigures";
+import { TopProcesses } from "./TopProcesses";
 
-export function MemoryPage() {
+export function MemoryPage({ onOpenProcess }: { onOpenProcess: (process: ProcessInfo) => void }) {
   const { resources, history } = useSystem();
   return (
     <Page title="Memory">
@@ -33,10 +35,7 @@ export function MemoryPage() {
         </ResourceView>
       </Panel>
       <Panel title="Top processes">
-        <NotBuilt
-          title="Per-process memory comes in a later version."
-          items={["Processes using the most memory", "Shortcut to process details"]}
-        />
+        <TopProcesses totalBytes={resources.data?.memory.totalBytes ?? 0} onOpen={onOpenProcess} />
       </Panel>
     </Page>
   );

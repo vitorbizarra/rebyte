@@ -82,7 +82,14 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
   const pages: Record<SectionId, () => ReactNode> = {
     overview: () => <OverviewPage onNavigate={setSection} />,
     cleaner: () => <CleanerPage />,
-    memory: () => <MemoryPage />,
+    memory: () => (
+      <MemoryPage
+        onOpenProcess={(process) => {
+          setProcessQuery(String(process.pid));
+          setSection("processes");
+        }}
+      />
+    ),
     storage: () => <StoragePage explorer={explorer} />,
     processes: () => <ProcessesPage query={processQuery} onQueryChange={setProcessQuery} />,
     startup: () => <StartupPage />,

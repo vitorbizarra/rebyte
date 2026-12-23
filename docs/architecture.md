@@ -31,7 +31,7 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `open_terminal` | Nothing | On the button in Storage |
 | `check_clean` | What cleaning would move, read again from disk | Before asking to confirm |
 | `clean_folder` | How many items moved or stayed, with progress through a channel | On confirming |
-| `list_processes` | Running processes with CPU and memory | Every 1, 2, 5 or 10 s, only while Processes is open |
+| `list_processes` | Running processes with CPU and memory | Every 1, 2, 5 or 10 s, only while Processes or Memory is open |
 | `end_process` | Nothing | On confirming |
 
 CPU load is the difference between two samples, so the first response has a null

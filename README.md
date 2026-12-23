@@ -11,7 +11,7 @@ v0.1.0 is the application foundation.
 | Section | State |
 |---|---|
 | Overview | Live CPU, memory, drives and startup count |
-| Memory | Live usage and history. Process list not built |
+| Memory | Live usage, history and the processes using the most |
 | Storage | Drives, capacity, and a ring to explore what fills a drive or folder. Opens a terminal there or cleans it |
 | Startup | Read-only list from the registry and Startup folders |
 | Settings, About | Working |
