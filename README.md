@@ -86,8 +86,8 @@ Updates are signed. The public key goes in `plugins.updater.pubkey` in
 secrets. Create them once:
 
 ```sh
-npx tauri signer generate -w ~/.tauri/rebyte.key
-gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/rebyte.key
+npx tauri signer generate -w "$HOME/.tauri/rebyte.key"
+gh secret set TAURI_SIGNING_PRIVATE_KEY < "$HOME/.tauri/rebyte.key"
 gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 ```
 
