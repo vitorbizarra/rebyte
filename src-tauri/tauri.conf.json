@@ -30,7 +30,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIzODBDNEQwMThGMTFGMkIKUldRckgvRVkwTVNBcy9QdldPRzJlVGZHMmlQaWMrU3RQRGx3NG9oN3VUN2Myb2ZuOHZteGVYS2kK",
       "endpoints": ["https://github.com/vitorbizarra/rebyte/releases/latest/download/latest.json"],
       "requireSignedVersion": true,
       "windows": { "installMode": "passive" }
