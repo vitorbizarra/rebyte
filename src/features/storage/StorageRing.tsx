@@ -1,5 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useMemo } from "react";
-import { formatBytes, formatShare } from "../../lib/format";
+import { baseName, formatBytes, formatCount, formatShare } from "../../lib/format";
 import {
   type Arc,
   type Direction,
@@ -27,7 +27,7 @@ const BIT_GAP = 0.006;
 
 export function itemLabel(item: StorageItem): string {
   if (item.kind !== "other") return item.name;
-  return `${item.count.toLocaleString("en")} smaller ${item.count === 1 ? "item" : "items"}`;
+  return formatCount(item.count, "smaller item");
 }
 
 interface StorageRingProps {
@@ -44,7 +44,7 @@ export function StorageRing({ folder, active, onActive, onOpen }: StorageRingPro
   const pointed = arcs.find((arc) => arc.key === active);
   const lit = pointed ?? arcs.find((arc) => arc.item.kind !== "other");
   const parent = folder.ancestors.at(-2);
-  const name = folder.ancestors.at(-1)?.name ?? folder.path;
+  const name = baseName(folder.path);
 
   const openArc = (arc: Arc | undefined) => {
     if (arc?.item.id != null) onOpen(arc.item.id);
@@ -95,7 +95,7 @@ export function StorageRing({ folder, active, onActive, onOpen }: StorageRingPro
               onClick={() => onOpen(parent.id)}
               className="mt-1 max-w-32 truncate px-1.5 text-xs text-accent hover:underline"
             >
-              Up to {parent.name}
+              Up to {baseName(parent.name)}
             </button>
           )}
         </>

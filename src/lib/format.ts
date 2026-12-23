@@ -12,6 +12,16 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(digits)} ${UNITS[unit]}`;
 }
 
+/** `1 file`, `1,204 files`. */
+export function formatCount(count: number, noun: string): string {
+  return `${count.toLocaleString("en")} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+/** The last part of a path. A drive stays as it is. */
+export function baseName(path: string): string {
+  return path.split("\\").filter(Boolean).length > 1 ? path.replace(/\\+$/, "").split("\\").pop()! : path;
+}
+
 export function percentOf(part: number, total: number): number {
   return total > 0 ? (part / total) * 100 : 0;
 }

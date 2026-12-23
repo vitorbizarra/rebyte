@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diskLevel, formatBytes, formatShare, formatUptime, meterTicks, percentOf } from "./format";
+import { baseName, diskLevel, formatBytes, formatCount, formatShare, formatUptime, meterTicks, percentOf } from "./format";
 
 describe("formatBytes", () => {
   it.each([
@@ -24,6 +24,14 @@ describe("meterTicks", () => {
 
 it("never rounds a share down to nothing", () => {
   expect([0, 1, 10, 1000].map((part) => formatShare(part, 1000))).toEqual(["0%", "<1%", "1%", "100%"]);
+});
+
+it("counts in words", () => {
+  expect([0, 1, 1204].map((n) => formatCount(n, "file"))).toEqual(["0 files", "1 file", "1,204 files"]);
+});
+
+it("shortens paths to their last part", () => {
+  expect(["C:\\", "C:\\Users", "C:\\Users\\Ana\\"].map(baseName)).toEqual(["C:\\", "Users", "Ana"]);
 });
 
 it("formats uptime at each scale", () => {

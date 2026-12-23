@@ -4,7 +4,7 @@ import { StatusTag } from "../../components/ui/StatusTag";
 import { Window } from "../../components/ui/Window";
 import type { Explorer } from "../../hooks/useExplorer";
 import { useSystem } from "../../hooks/useSystem";
-import { formatBytes } from "../../lib/format";
+import { baseName, formatBytes, formatCount } from "../../lib/format";
 import type { FolderView } from "../../types/system";
 import { ItemTable } from "./ItemTable";
 import { IdleRing, StorageRing } from "./StorageRing";
@@ -169,7 +169,7 @@ function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: Resul
         <nav aria-label="Folder path" className="min-w-0">
           <ol className="flex flex-wrap items-center gap-x-2">
             {folder.ancestors.map((crumb) => (
-              <li key={crumb.id} className="flex max-w-60 min-w-0 items-center gap-2">
+              <li key={crumb.id} title={crumb.name} className="flex max-w-60 min-w-0 items-center gap-2">
                 {crumb.id === folder.id ? (
                   <span
                     ref={currentRef}
@@ -177,7 +177,7 @@ function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: Resul
                     aria-current="location"
                     className="truncate bg-elevated px-1.5 font-medium outline-none"
                   >
-                    {crumb.name}
+                    {baseName(crumb.name)}
                   </span>
                 ) : (
                   <>
@@ -186,7 +186,7 @@ function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: Resul
                       onClick={() => open(crumb.id)}
                       className="truncate text-muted hover:text-ink"
                     >
-                      {crumb.name}
+                      {baseName(crumb.name)}
                     </button>
                     <span aria-hidden="true" className="text-muted">
                       &gt;
@@ -206,7 +206,7 @@ function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: Resul
         <StorageRing folder={folder} active={active} onActive={setActive} onOpen={open} />
         <div className="min-w-0 self-start">
           <p className="mb-4 text-muted">
-            {folder.files.toLocaleString("en")} files in {folder.folders.toLocaleString("en")} folders
+            {formatCount(folder.files, "file")} in {formatCount(folder.folders, "folder")}
           </p>
           <ItemTable folder={folder} active={active} onActive={setActive} onOpen={open} />
         </div>
@@ -214,9 +214,8 @@ function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: Resul
       {unreadableFolders > 0 && (
         <p className="flex flex-wrap items-center gap-3 text-muted">
           <StatusTag status="warn" />
-          {unreadableFolders.toLocaleString("en")}{" "}
-          {unreadableFolders === 1 ? "folder" : "folders"} could not be read without administrator
-          rights, so the totals leave them out.
+          {formatCount(unreadableFolders, "folder")} could not be read without administrator rights, so
+          the totals leave them out.
         </p>
       )}
     </div>
