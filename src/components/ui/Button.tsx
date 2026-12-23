@@ -1,11 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "default";
+  variant?: "primary" | "danger" | "default";
 }
 
 const VARIANTS = {
   primary: "border-ink bg-ink text-bg font-medium enabled:hover:border-accent enabled:hover:bg-accent",
+  danger: "border-danger bg-danger text-bg font-medium enabled:hover:bg-danger/85",
   default: "border-line-strong bg-bg text-ink enabled:hover:border-ink",
 };
 

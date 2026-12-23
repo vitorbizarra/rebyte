@@ -75,6 +75,20 @@ impl Analyzer {
         self.with_tree(|tree| tree.path(id))
     }
 
+    /// Reads one folder again and corrects the sizes of those around it.
+    pub fn refresh(&self, id: usize, cancel: &AtomicBool) -> AppResult<FolderView> {
+        let path = self.path(id)?;
+        let fresh = Tree::scan(&path, cancel, |_| {})?;
+        self.with_tree(|tree| {
+            // Another scan may have finished meanwhile.
+            if tree.path(id)? != path {
+                return Err(AppError::Cancelled);
+            }
+            tree.replace(id, fresh);
+            tree.view(id)
+        })
+    }
+
     fn with_tree<T>(&self, f: impl FnOnce(&mut Tree) -> AppResult<T>) -> AppResult<T> {
         match lock(&self.tree).as_mut() {
             Some(tree) => f(tree),
@@ -224,6 +238,44 @@ impl Tree {
                 .map(|&id| &*self.dirs[id].name),
         );
         Ok(path)
+    }
+
+    /// Puts a new scan of a folder in the place of the old one. What was below it
+    /// stays unused until the next full scan, so that no id changes its meaning.
+    fn replace(&mut self, id: usize, fresh: Tree) {
+        let offset = self.dirs.len();
+        let new_id = |old: usize| if old == 0 { id } else { offset + old - 1 };
+        let before = (
+            self.dirs[id].size,
+            self.dirs[id].files,
+            self.dirs[id].folders,
+        );
+        for (old, mut dir) in fresh.dirs.into_iter().enumerate() {
+            dir.children
+                .iter_mut()
+                .for_each(|child| *child = new_id(*child));
+            if old == 0 {
+                dir.name = std::mem::take(&mut self.dirs[id].name);
+                dir.parent = self.dirs[id].parent;
+                self.dirs[id] = dir;
+            } else {
+                dir.parent = dir.parent.map(new_id);
+                self.dirs.push(dir);
+            }
+        }
+        let after = (
+            self.dirs[id].size,
+            self.dirs[id].files,
+            self.dirs[id].folders,
+        );
+        let mut next = self.dirs[id].parent;
+        while let Some(parent) = next {
+            let dir = &mut self.dirs[parent];
+            dir.size = dir.size - before.0 + after.0;
+            dir.files = dir.files - before.1 + after.1;
+            dir.folders = dir.folders - before.2 + after.2;
+            next = dir.parent;
+        }
     }
 
     fn view(&self, id: usize) -> AppResult<FolderView> {
@@ -502,6 +554,29 @@ mod tests {
             .unwrap()
             .folder;
         assert_eq!((root.size_bytes, root.folders), (500, 1));
+    }
+
+    #[test]
+    fn refreshing_a_folder_corrects_its_parents() {
+        let temp = TempTree::new("refresh", &[("a/b/old", 700), ("a/keep", 50), ("top", 100)]);
+        let analyzer = Analyzer::default();
+        let root = analyzer.scan(temp.path(), |_| {}).unwrap().folder;
+        let a = root.items[0].id.unwrap();
+        let b = root.items[0].children[0].id.unwrap();
+
+        fs::remove_file(temp.0.join("a/b/old")).unwrap();
+        fs::create_dir_all(temp.0.join("a/b/c/d")).unwrap();
+        fs::write(temp.0.join("a/b/c/d/new"), [0; 20]).unwrap();
+        let fresh = analyzer.refresh(b, &AtomicBool::new(false)).unwrap();
+
+        assert_eq!((fresh.size_bytes, fresh.files, fresh.folders), (20, 1, 2));
+        assert_eq!(fresh.ancestors.len(), 3);
+        let d = fresh.items[0].children[0].id.unwrap();
+        assert_eq!(analyzer.path(d).unwrap(), temp.0.join("a/b/c/d"));
+        let a = analyzer.folder(a).unwrap();
+        assert_eq!((a.size_bytes, a.files, a.folders), (70, 2, 3));
+        let root = analyzer.folder(0).unwrap();
+        assert_eq!((root.size_bytes, root.files, root.folders), (170, 3, 4));
     }
 
     #[test]

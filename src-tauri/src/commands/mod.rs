@@ -1,16 +1,16 @@
 //! Thin Tauri handlers: move work off the main thread and delegate to services.
 
-use std::sync::Arc;
+use std::sync::{Arc, atomic::AtomicBool};
 
 use tauri::{State, ipc::Channel};
 
 use crate::{
     errors::{AppError, AppResult},
     models::{
-        DriveInfo, FolderView, ResourceSnapshot, ScanProgress, ScanReport, StartupReport,
-        SystemInfo,
+        CleanCheck, CleanProgress, CleanReport, DriveInfo, FolderView, ResourceSnapshot,
+        ScanProgress, ScanReport, StartupReport, SystemInfo,
     },
-    services::{analyzer::Analyzer, monitor::Monitor, startup, storage, terminal},
+    services::{analyzer::Analyzer, cleaner, monitor::Monitor, startup, storage, terminal},
 };
 
 async fn blocking<T: Send + 'static>(
@@ -72,9 +72,48 @@ pub async fn get_folder(id: usize, analyzer: State<'_, Arc<Analyzer>>) -> AppRes
     blocking(move || analyzer.folder(id)).await
 }
 
-/// Takes the id of a scanned folder, never a path.
+// The commands below take the id of a scanned folder, never a path.
+
 #[tauri::command]
 pub async fn open_terminal(id: usize, analyzer: State<'_, Arc<Analyzer>>) -> AppResult<()> {
     let analyzer = Arc::clone(&analyzer);
     blocking(move || terminal::open(&analyzer.path(id)?)).await
+}
+
+#[tauri::command]
+pub async fn check_clean(id: usize, analyzer: State<'_, Arc<Analyzer>>) -> AppResult<CleanCheck> {
+    let analyzer = Arc::clone(&analyzer);
+    blocking(move || {
+        let path = analyzer.path(id)?;
+        // First, because it refuses protected folders.
+        let items = cleaner::entries(&path)?.len();
+        Ok(CleanCheck {
+            folder: analyzer.refresh(id, &analyzer.start())?,
+            items,
+            synced: cleaner::is_synced(&path),
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn clean_folder(
+    id: usize,
+    on_progress: Channel<CleanProgress>,
+    analyzer: State<'_, Arc<Analyzer>>,
+) -> AppResult<CleanReport> {
+    let analyzer = Arc::clone(&analyzer);
+    blocking(move || {
+        let outcome = cleaner::clean(&analyzer.path(id)?, &analyzer.start(), |progress| {
+            // Failing only means nobody is listening any more.
+            let _ = on_progress.send(progress);
+        })?;
+        Ok(CleanReport {
+            moved: outcome.moved,
+            failed: outcome.failed,
+            // Not stoppable: the files have moved, so the result has to arrive.
+            folder: analyzer.refresh(id, &AtomicBool::new(false))?,
+        })
+    })
+    .await
 }

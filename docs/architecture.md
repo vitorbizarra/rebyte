@@ -26,9 +26,11 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `list_drives` | Drives and capacity | Every 30 s |
 | `list_startup_entries` | Entries and warnings | Once, and on refresh |
 | `scan_folder` | The scanned folder, with progress through a channel | When the user starts a scan |
-| `cancel_scan` | Nothing | On Cancel |
+| `cancel_scan` | Nothing | On Cancel, or Stop while cleaning |
 | `get_folder` | One folder of the last scan, three levels deep | On opening a folder |
 | `open_terminal` | Nothing | On the button in Storage |
+| `check_clean` | What cleaning would move, read again from disk | Before asking to confirm |
+| `clean_folder` | How many items moved or stayed, with progress through a channel | On confirming |
 
 CPU load is the difference between two samples, so the first response has a null
 `usagePercent`, as does the first one after a pause of more than 15 seconds.
@@ -81,6 +83,7 @@ Tauri 3 is in alpha, so the project stays on 2.x.
 | `tauri-plugin-updater` | Signed updates from GitHub Releases |
 | `sysinfo` | CPU, memory and drives. Only the `system` and `disk` features are enabled |
 | `winreg` | Startup entries |
+| `windows`, `windows-core` | Recycle Bin. The same versions Tauri uses |
 | `serde`, `thiserror` | Serialisation, error types |
 | `react`, `vite`, `tailwindcss`, `lucide-react` | UI, build, styling, icons |
 | `vitest` | Unit tests |
@@ -89,7 +92,15 @@ Navigation, state and charts are small enough not to need libraries.
 
 ## Safety
 
-- `unsafe` code is denied by lint.
+- `unsafe` code is denied by lint, except in `services/recycle.rs`, which calls the
+  Windows shell.
+- Files are only ever moved to the Recycle Bin. Windows deletes for good what the bin
+  cannot take, so `recycle.rs` stops those deletions and the item stays.
+- `services/cleaner.rs` refuses whole drives, Windows, installed programs, user folders as
+  a whole and network folders. It checks real paths, so links and short names do not get
+  around it. It leaves links in the folder alone.
+- The window names folders by their id in the last scan, never by path, when it asks to
+  clean one or open a terminal.
 - The window may call Rebyte's commands and listen for events. No other Tauri core or
   plugin permission is granted.
 - The content security policy blocks remote content.

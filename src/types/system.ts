@@ -59,7 +59,7 @@ export interface UpdateInfo {
 }
 
 export interface AppError {
-  kind: "systemInfo" | "io" | "permissionDenied" | "update" | "invalidPath" | "cancelled" | "internal" | "backendUnavailable";
+  kind: "systemInfo" | "io" | "permissionDenied" | "update" | "invalidPath" | "protected" | "cancelled" | "internal" | "backendUnavailable";
   message: string;
 }
 
@@ -99,4 +99,24 @@ export interface FolderView {
 export interface ScanReport {
   folder: FolderView;
   unreadableFolders: number;
+}
+
+/** What cleaning a folder would move, read just before asking. */
+export interface CleanCheck {
+  folder: FolderView;
+  /** Files and folders directly inside. */
+  items: number;
+  /** Cleaning here also deletes from the cloud. */
+  synced: boolean;
+}
+
+export interface CleanProgress {
+  done: number;
+  total: number;
+}
+
+export interface CleanReport {
+  moved: number;
+  failed: number;
+  folder: FolderView;
 }

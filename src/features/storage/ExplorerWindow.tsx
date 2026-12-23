@@ -1,4 +1,4 @@
-import { SquareTerminal } from "lucide-react";
+import { SquareTerminal, Trash2 } from "lucide-react";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { StatusTag } from "../../components/ui/StatusTag";
@@ -6,6 +6,7 @@ import { Window } from "../../components/ui/Window";
 import type { Explorer } from "../../hooks/useExplorer";
 import { useSystem } from "../../hooks/useSystem";
 import { baseName, formatBytes, formatCount } from "../../lib/format";
+import { CleanDialog } from "./CleanDialog";
 import { ItemTable } from "./ItemTable";
 import { IdleRing, StorageRing } from "./StorageRing";
 
@@ -39,6 +40,14 @@ export function ExplorerWindow({ explorer }: { explorer: Explorer }) {
         />
       ) : (
         <Picker onScan={scan} onBack={folder ? () => setChoosing(false) : undefined} />
+      )}
+      {explorer.cleaning && (
+        <CleanDialog
+          cleaning={explorer.cleaning}
+          onConfirm={explorer.confirmClean}
+          onStop={explorer.cancel}
+          onClose={explorer.closeClean}
+        />
       )}
     </Window>
   );
@@ -143,7 +152,7 @@ interface ResultProps {
 }
 
 function Result({ folder, explorer, onRescan, onChoose }: ResultProps) {
-  const { unreadableFolders } = explorer;
+  const { unreadableFolders, cleaned } = explorer;
   const [active, setActive] = useState<string | null>(null);
   const currentRef = useRef<HTMLSpanElement>(null);
   const parent = folder.ancestors.at(-2);
@@ -211,7 +220,11 @@ function Result({ folder, explorer, onRescan, onChoose }: ResultProps) {
             <Button onClick={() => explorer.openTerminal(folder.id)}>
               <SquareTerminal size={16} strokeWidth={1.5} aria-hidden="true" /> Open terminal here
             </Button>
+            <Button onClick={explorer.askToClean}>
+              <Trash2 size={16} strokeWidth={1.5} aria-hidden="true" /> Clean folder
+            </Button>
           </div>
+          {cleaned && <CleanResult {...cleaned} />}
           <ItemTable folder={folder} active={active} onActive={setActive} onOpen={open} />
         </div>
       </div>
@@ -220,6 +233,22 @@ function Result({ folder, explorer, onRescan, onChoose }: ResultProps) {
           <StatusTag status="warn" />
           {formatCount(unreadableFolders, "folder")} could not be read without administrator rights, so
           the totals leave them out.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CleanResult({ moved, failed }: { moved: number; failed: number }) {
+  return (
+    <div role="status" className="mb-5 space-y-2">
+      <p className="flex items-start gap-3">
+        <StatusTag status="ok" /> {formatCount(moved, "item")} moved to the Recycle Bin.
+      </p>
+      {failed > 0 && (
+        <p className="flex items-start gap-3">
+          <StatusTag status="warn" /> {formatCount(failed, "item")} stayed: in use, protected, or too large for the
+          bin.
         </p>
       )}
     </div>

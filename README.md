@@ -12,12 +12,14 @@ v0.1.0 is the application foundation.
 |---|---|
 | Overview | Live CPU, memory, drives and startup count |
 | Memory | Live usage and history. Process list not built |
-| Storage | Drives, capacity, and a ring to explore what fills a drive or folder. Opens a terminal there |
+| Storage | Drives, capacity, and a ring to explore what fills a drive or folder. Opens a terminal there or cleans it |
 | Startup | Read-only list from the registry and Startup folders |
 | Settings, About | Working |
 | Cleaner, Processes | Not built. The pages say so |
 
-Nothing in this version deletes files, ends processes or changes system settings.
+Cleaning a folder moves its contents to the Recycle Bin, after you confirm. Rebyte never
+deletes files for good, and refuses drives, Windows, installed programs and home folders
+as a whole. Nothing in this version ends processes or changes system settings.
 
 ## Requirements
 

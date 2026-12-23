@@ -105,6 +105,33 @@ pub struct ScanReport {
     pub unreadable_folders: usize,
 }
 
+/// Shown before cleaning, so the user confirms what is there now.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanCheck {
+    pub folder: FolderView,
+    /// Files and folders directly inside.
+    pub items: usize,
+    /// Cleaning here also deletes from the cloud.
+    pub synced: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanProgress {
+    pub done: usize,
+    pub total: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanReport {
+    pub moved: usize,
+    pub failed: usize,
+    /// As it is after cleaning.
+    pub folder: FolderView,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FolderView {

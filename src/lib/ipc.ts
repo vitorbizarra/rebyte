@@ -1,6 +1,9 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import type {
   AppError,
+  CleanCheck,
+  CleanProgress,
+  CleanReport,
   DriveInfo,
   FolderView,
   ResourceSnapshot,
@@ -36,9 +39,13 @@ export const ipc = {
   /** Rejects with kind "cancelled" when stopped, or replaced by a newer scan. */
   scanFolder: (path: string, onProgress: (progress: ScanProgress) => void) =>
     call<ScanReport>("scan_folder", { path, onProgress: new Channel<ScanProgress>(onProgress) }),
+  /** Also stops a cleanup, which then reports what it had done. */
   cancelScan: () => call<void>("cancel_scan"),
   getFolder: (id: number) => call<FolderView>("get_folder", { id }),
   openTerminal: (id: number) => call<void>("open_terminal", { id }),
+  checkClean: (id: number) => call<CleanCheck>("check_clean", { id }),
+  cleanFolder: (id: number, onProgress: (progress: CleanProgress) => void) =>
+    call<CleanReport>("clean_folder", { id, onProgress: new Channel<CleanProgress>(onProgress) }),
   updatesSupported: () => call<boolean>("updates_supported"),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   downloadUpdate: (onProgress: (percent: number) => void) =>

@@ -53,6 +53,8 @@ pub fn run() {
             commands::cancel_scan,
             commands::get_folder,
             commands::open_terminal,
+            commands::check_clean,
+            commands::clean_folder,
             updater::updates_supported,
             updater::check_update,
             updater::download_update,

@@ -26,6 +26,9 @@ thiserror = "2"
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
+# The versions Tauri uses. For the Recycle Bin.
+windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell"] }
+windows-core = "0.62"
 
 [lints.rust]
 unsafe_code = "deny"
