@@ -154,7 +154,7 @@ fn describe(system: &System, has_cpu: bool) -> Vec<ProcessInfo> {
             // sysinfo counts one full thread as 100.
             cpu_percent: has_cpu.then(|| (process.cpu_usage() / threads).clamp(0.0, 100.0)),
             memory_bytes: process.memory(),
-            path: process.exe().map(|path| path.display().to_string()),
+            path: known_path(process).map(|path| path.display().to_string()),
             parent_pid: process.parent().map(Pid::as_u32),
             started_at: process.start_time(),
             can_end: !is_essential(process) && !own.contains(pid),
@@ -162,13 +162,21 @@ fn describe(system: &System, has_cpu: bool) -> Vec<ProcessInfo> {
         .collect()
 }
 
+/// sysinfo gives an empty path when Windows does not tell, as for `System`.
+fn known_path(process: &Process) -> Option<&Path> {
+    process.exe().filter(|path| !path.as_os_str().is_empty())
+}
+
 fn is_essential(process: &Process) -> bool {
-    let name = process.name().to_string_lossy();
+    is_essential_program(&process.name().to_string_lossy(), known_path(process))
+}
+
+fn is_essential_program(name: &str, path: Option<&Path>) -> bool {
     let listed = ESSENTIAL
         .iter()
         .any(|essential| name.eq_ignore_ascii_case(essential));
     // Malware likes these names. A known path outside Windows gives it away.
-    listed && process.exe().is_none_or(is_in_windows)
+    listed && path.is_none_or(is_in_windows)
 }
 
 fn is_in_windows(path: &Path) -> bool {
@@ -226,6 +234,23 @@ mod tests {
         assert!(own.memory_bytes > 0);
         assert!(own.path.is_some());
         assert!(!own.can_end);
+    }
+
+    #[test]
+    fn tells_windows_programs_from_impostors() {
+        let windows = env::var("SystemRoot").unwrap();
+        let real = format!(r"{windows}\System32\svchost.exe");
+        assert!(is_essential_program("svchost.exe", Some(Path::new(&real))));
+        assert!(is_essential_program("System", None));
+        let fake = Path::new(r"C:\Users\Ana\svchost.exe");
+        assert!(!is_essential_program("svchost.exe", Some(fake)));
+        assert!(!is_essential_program("notepad.exe", None));
+    }
+
+    #[test]
+    fn never_reports_an_empty_path() {
+        let list = Processes::default().list().unwrap();
+        assert!(list.iter().all(|p| p.path.as_deref() != Some("")));
     }
 
     #[test]
