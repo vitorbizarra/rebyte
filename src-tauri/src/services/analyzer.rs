@@ -414,32 +414,7 @@ fn local_size(metadata: &fs::Metadata) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// A folder in the system's temporary folder, removed at the end of the test.
-    struct TempTree(PathBuf);
-
-    impl TempTree {
-        fn new(name: &str, files: &[(&str, usize)]) -> Self {
-            let root =
-                std::env::temp_dir().join(format!("rebyte-test-{}-{name}", std::process::id()));
-            for (path, size) in files {
-                let path = root.join(path);
-                fs::create_dir_all(path.parent().unwrap()).unwrap();
-                fs::write(path, vec![0; *size]).unwrap();
-            }
-            Self(root)
-        }
-
-        fn path(&self) -> &str {
-            self.0.to_str().unwrap()
-        }
-    }
-
-    impl Drop for TempTree {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
-    }
+    use crate::services::test_support::TempTree;
 
     #[test]
     fn adds_up_sizes_and_opens_folders() {
@@ -491,21 +466,13 @@ mod tests {
     #[test]
     fn does_not_follow_junctions() {
         let temp = TempTree::new("junction", &[("real/file", 500)]);
-        let made = std::process::Command::new("cmd")
-            .args(["/c", "mklink", "/J"])
-            .arg(temp.0.join("link"))
-            .arg(temp.0.join("real"))
-            .output()
-            .unwrap();
-        assert!(made.status.success());
+        temp.link("link", "real");
 
         let root = Analyzer::default()
             .scan(temp.path(), |_| {})
             .unwrap()
             .folder;
         assert_eq!((root.size_bytes, root.folders), (500, 1));
-        // Remove the link itself first, so cleaning up cannot reach through it.
-        fs::remove_dir(temp.0.join("link")).unwrap();
     }
 
     #[test]

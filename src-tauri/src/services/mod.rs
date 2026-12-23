@@ -4,3 +4,5 @@ pub mod analyzer;
 pub mod monitor;
 pub mod startup;
 pub mod storage;
+#[cfg(test)]
+mod test_support;
