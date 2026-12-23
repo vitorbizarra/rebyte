@@ -12,7 +12,7 @@ v0.1.0 is the application foundation.
 |---|---|
 | Overview | Live CPU, memory, drives and startup count |
 | Memory | Live usage and history. Process list not built |
-| Storage | Drives, capacity, and a ring to explore what fills a drive or folder |
+| Storage | Drives, capacity, and a ring to explore what fills a drive or folder. Opens a terminal there |
 | Startup | Read-only list from the registry and Startup folders |
 | Settings, About | Working |
 | Cleaner, Processes | Not built. The pages say so |

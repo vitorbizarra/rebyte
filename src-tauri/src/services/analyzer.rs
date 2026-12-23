@@ -39,17 +39,14 @@ const NESTED_MIN_FRACTION: u64 = 500;
 #[derive(Default)]
 pub struct Analyzer {
     cancel: Mutex<Arc<AtomicBool>>,
-    tree: Mutex<Option<Arc<Tree>>>,
+    tree: Mutex<Option<Tree>>,
 }
 
 impl Analyzer {
     /// Replaces the previous result only on success. Stops any scan still running.
     pub fn scan(&self, path: &str, on_progress: impl Fn(ScanProgress)) -> AppResult<ScanReport> {
-        let cancel = Arc::new(AtomicBool::new(false));
-        std::mem::replace(&mut *lock(&self.cancel), Arc::clone(&cancel))
-            .store(true, Ordering::Relaxed);
-
-        let tree = Arc::new(Tree::scan(&parse_root(path)?, &cancel, on_progress)?);
+        let cancel = self.start();
+        let tree = Tree::scan(&parse_root(path)?, &cancel, on_progress)?;
         let report = ScanReport {
             unreadable_folders: tree.dirs.iter().filter(|dir| dir.unreadable).count(),
             folder: tree.view(0)?,
@@ -58,14 +55,31 @@ impl Analyzer {
         Ok(report)
     }
 
+    /// Stops whatever is running and returns the switch for what comes next.
+    pub fn start(&self) -> Arc<AtomicBool> {
+        let cancel = Arc::new(AtomicBool::new(false));
+        std::mem::replace(&mut *lock(&self.cancel), Arc::clone(&cancel))
+            .store(true, Ordering::Relaxed);
+        cancel
+    }
+
     pub fn cancel(&self) {
         lock(&self.cancel).store(true, Ordering::Relaxed);
     }
 
     pub fn folder(&self, id: usize) -> AppResult<FolderView> {
-        let tree = lock(&self.tree).clone();
-        tree.ok_or_else(|| AppError::Internal("nothing has been scanned".into()))?
-            .view(id)
+        self.with_tree(|tree| tree.view(id))
+    }
+
+    pub fn path(&self, id: usize) -> AppResult<PathBuf> {
+        self.with_tree(|tree| tree.path(id))
+    }
+
+    fn with_tree<T>(&self, f: impl FnOnce(&mut Tree) -> AppResult<T>) -> AppResult<T> {
+        match lock(&self.tree).as_mut() {
+            Some(tree) => f(tree),
+            None => Err(AppError::Internal("nothing has been scanned".into())),
+        }
     }
 }
 
@@ -188,26 +202,41 @@ impl Tree {
         })
     }
 
-    fn view(&self, id: usize) -> AppResult<FolderView> {
-        let dir = self
-            .dirs
-            .get(id)
-            .ok_or_else(|| AppError::Internal(format!("folder {id} is not in this scan")))?;
-
-        let mut ancestors = Vec::new();
-        let mut next = Some(id);
-        while let Some(current) = next {
-            ancestors.push(FolderCrumb {
-                id: current,
-                name: self.dirs[current].name.to_string(),
-            });
-            next = self.dirs[current].parent;
+    /// The folder and everything it is in, from the root down.
+    fn lineage(&self, id: usize) -> AppResult<Vec<usize>> {
+        if id >= self.dirs.len() {
+            return Err(AppError::Internal(format!(
+                "folder {id} is not in this scan"
+            )));
         }
-        ancestors.reverse();
+        let mut lineage: Vec<_> =
+            std::iter::successors(Some(id), |&id| self.dirs[id].parent).collect();
+        lineage.reverse();
+        Ok(lineage)
+    }
 
+    fn path(&self, id: usize) -> AppResult<PathBuf> {
         let mut path = self.root.clone();
-        path.extend(ancestors.iter().skip(1).map(|crumb| &crumb.name));
+        path.extend(
+            self.lineage(id)?
+                .iter()
+                .skip(1)
+                .map(|&id| &*self.dirs[id].name),
+        );
+        Ok(path)
+    }
 
+    fn view(&self, id: usize) -> AppResult<FolderView> {
+        let path = self.path(id)?;
+        let ancestors = self
+            .lineage(id)?
+            .into_iter()
+            .map(|id| FolderCrumb {
+                id,
+                name: self.dirs[id].name.to_string(),
+            })
+            .collect();
+        let dir = &self.dirs[id];
         Ok(FolderView {
             id,
             path: path.display().to_string(),

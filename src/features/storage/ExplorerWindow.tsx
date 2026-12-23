@@ -1,3 +1,4 @@
+import { SquareTerminal } from "lucide-react";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { StatusTag } from "../../components/ui/StatusTag";
@@ -5,7 +6,6 @@ import { Window } from "../../components/ui/Window";
 import type { Explorer } from "../../hooks/useExplorer";
 import { useSystem } from "../../hooks/useSystem";
 import { baseName, formatBytes, formatCount } from "../../lib/format";
-import type { FolderView } from "../../types/system";
 import { ItemTable } from "./ItemTable";
 import { IdleRing, StorageRing } from "./StorageRing";
 
@@ -33,8 +33,7 @@ export function ExplorerWindow({ explorer }: { explorer: Explorer }) {
       ) : folder && !choosing ? (
         <Result
           folder={folder}
-          unreadableFolders={explorer.unreadableFolders}
-          onOpen={explorer.open}
+          explorer={explorer}
           onRescan={() => scan(folder.ancestors[0]?.name ?? folder.path)}
           onChoose={() => setChoosing(true)}
         />
@@ -137,21 +136,21 @@ function Scanning({ explorer }: { explorer: Explorer }) {
 }
 
 interface ResultProps {
-  folder: FolderView;
-  unreadableFolders: number;
-  onOpen: (id: number) => void;
+  folder: NonNullable<Explorer["folder"]>;
+  explorer: Explorer;
   onRescan: () => void;
   onChoose: () => void;
 }
 
-function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: ResultProps) {
+function Result({ folder, explorer, onRescan, onChoose }: ResultProps) {
+  const { unreadableFolders } = explorer;
   const [active, setActive] = useState<string | null>(null);
   const currentRef = useRef<HTMLSpanElement>(null);
   const parent = folder.ancestors.at(-2);
 
   const open = (id: number) => {
     setActive(null);
-    onOpen(id);
+    explorer.open(id);
   };
   useEffect(() => {
     // The row or button that opened this folder is gone, and the focus with it.
@@ -208,6 +207,11 @@ function Result({ folder, unreadableFolders, onOpen, onRescan, onChoose }: Resul
           <p className="mb-4 text-muted">
             {formatCount(folder.files, "file")} in {formatCount(folder.folders, "folder")}
           </p>
+          <div className="mb-5 flex flex-wrap gap-2">
+            <Button onClick={() => explorer.openTerminal(folder.id)}>
+              <SquareTerminal size={16} strokeWidth={1.5} aria-hidden="true" /> Open terminal here
+            </Button>
+          </div>
           <ItemTable folder={folder} active={active} onActive={setActive} onOpen={open} />
         </div>
       </div>

@@ -13,6 +13,7 @@ export interface Explorer {
   scan: (path: string) => void;
   cancel: () => void;
   open: (id: number) => void;
+  openTerminal: (id: number) => void;
 }
 
 /** Lives above the pages, so a scan goes on while another section is open. */
@@ -59,5 +60,10 @@ export function useExplorer(): Explorer {
     }
   }, []);
 
-  return { scanning, progress, folder, unreadableFolders, error, scan, cancel, open };
+  const openTerminal = useCallback((id: number) => {
+    setError(null);
+    ipc.openTerminal(id).catch((e: unknown) => setError(toAppError(e)));
+  }, []);
+
+  return { scanning, progress, folder, unreadableFolders, error, scan, cancel, open, openTerminal };
 }

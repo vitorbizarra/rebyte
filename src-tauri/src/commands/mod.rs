@@ -10,7 +10,7 @@ use crate::{
         DriveInfo, FolderView, ResourceSnapshot, ScanProgress, ScanReport, StartupReport,
         SystemInfo,
     },
-    services::{analyzer::Analyzer, monitor::Monitor, startup, storage},
+    services::{analyzer::Analyzer, monitor::Monitor, startup, storage, terminal},
 };
 
 async fn blocking<T: Send + 'static>(
@@ -70,4 +70,11 @@ pub fn cancel_scan(analyzer: State<'_, Arc<Analyzer>>) {
 pub async fn get_folder(id: usize, analyzer: State<'_, Arc<Analyzer>>) -> AppResult<FolderView> {
     let analyzer = Arc::clone(&analyzer);
     blocking(move || analyzer.folder(id)).await
+}
+
+/// Takes the id of a scanned folder, never a path.
+#[tauri::command]
+pub async fn open_terminal(id: usize, analyzer: State<'_, Arc<Analyzer>>) -> AppResult<()> {
+    let analyzer = Arc::clone(&analyzer);
+    blocking(move || terminal::open(&analyzer.path(id)?)).await
 }

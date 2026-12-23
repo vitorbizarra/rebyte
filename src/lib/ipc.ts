@@ -38,6 +38,7 @@ export const ipc = {
     call<ScanReport>("scan_folder", { path, onProgress: new Channel<ScanProgress>(onProgress) }),
   cancelScan: () => call<void>("cancel_scan"),
   getFolder: (id: number) => call<FolderView>("get_folder", { id }),
+  openTerminal: (id: number) => call<void>("open_terminal", { id }),
   updatesSupported: () => call<boolean>("updates_supported"),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   downloadUpdate: (onProgress: (percent: number) => void) =>

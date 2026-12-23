@@ -28,6 +28,7 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `scan_folder` | The scanned folder, with progress through a channel | When the user starts a scan |
 | `cancel_scan` | Nothing | On Cancel |
 | `get_folder` | One folder of the last scan, three levels deep | On opening a folder |
+| `open_terminal` | Nothing | On the button in Storage |
 
 CPU load is the difference between two samples, so the first response has a null
 `usagePercent`, as does the first one after a pause of more than 15 seconds.
