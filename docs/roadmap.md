@@ -1,9 +1,9 @@
 # Roadmap
 
 1. **Foundation** (v0.1.0): design system, navigation, live CPU, memory and drives,
-   read-only startup list, storage explorer, signed updates.
+   startup list, storage explorer, signed updates.
 2. **Cleaner** (built): scan, categories, selection, confirmation, cleanup.
-3. **Memory** processes and **Processes** (built), **Startup** changes.
+3. **Memory** processes, **Processes** and **Startup** changes (built).
 
 ## Storage explorer: disk ring (built)
 

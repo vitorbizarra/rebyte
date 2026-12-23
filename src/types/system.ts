@@ -42,10 +42,14 @@ export type StartupSource =
   | "commonFolder";
 
 export interface StartupEntry {
+  /** Unique within its source. */
+  id: string;
   name: string;
   command: string;
   source: StartupSource;
   enabled: boolean;
+  /** False when that needs administrator rights. */
+  canChange: boolean;
 }
 
 export interface StartupReport {

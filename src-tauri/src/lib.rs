@@ -51,6 +51,7 @@ pub fn run() {
             commands::get_resource_snapshot,
             commands::list_drives,
             commands::list_startup_entries,
+            commands::set_startup_enabled,
             commands::scan_folder,
             commands::cancel_scan,
             commands::get_folder,

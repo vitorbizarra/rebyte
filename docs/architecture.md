@@ -25,6 +25,7 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `get_resource_snapshot` | CPU, memory, uptime | Every 1, 2, 5 or 10 s |
 | `list_drives` | Drives and capacity | Every 30 s |
 | `list_startup_entries` | Entries and warnings | Once, and on refresh |
+| `set_startup_enabled` | Nothing | On the button in Startup |
 | `scan_folder` | The scanned folder, with progress through a channel | When the user starts a scan |
 | `cancel_scan` | Nothing | On Cancel, or Stop while cleaning |
 | `get_folder` | One folder of the last scan, three levels deep | On opening a folder |
@@ -114,6 +115,8 @@ Navigation, state and charts are small enough not to need libraries.
 - `services/processes.rs` refuses to end processes that Windows needs, and Rebyte itself. A
   process is named by its number and start time, so a new one that got the same number is
   never ended by mistake.
+- `services/startup.rs` turns applications off with the record Task Manager uses. It never
+  removes or edits the entry itself, and refuses names that are not in the list.
 - The window may call Rebyte's commands and listen for events. No other Tauri core or
   plugin permission is granted.
 - The content security policy blocks remote content.

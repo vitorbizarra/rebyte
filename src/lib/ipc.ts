@@ -14,6 +14,7 @@ import type {
   ResourceSnapshot,
   ScanProgress,
   ScanReport,
+  StartupEntry,
   StartupReport,
   SystemInfo,
   UpdateInfo,
@@ -41,6 +42,8 @@ export const ipc = {
   getResourceSnapshot: () => call<ResourceSnapshot>("get_resource_snapshot"),
   listDrives: () => call<DriveInfo[]>("list_drives"),
   listStartupEntries: () => call<StartupReport>("list_startup_entries"),
+  setStartupEnabled: ({ source, id }: StartupEntry, enabled: boolean) =>
+    call<void>("set_startup_enabled", { source, id, enabled }),
   /** Rejects with kind "cancelled" when stopped, or replaced by a newer scan. */
   scanFolder: (path: string, onProgress: (progress: ScanProgress) => void) =>
     call<ScanReport>("scan_folder", { path, onProgress: new Channel<ScanProgress>(onProgress) }),

@@ -15,13 +15,13 @@ v0.1.0 is the application foundation.
 | Memory | Live usage, history and the processes using the most |
 | Storage | Drives, capacity, and a ring to explore what fills a drive or folder. Opens a terminal there or cleans it |
 | Processes | Search, sorting and details. Ends a process after you confirm |
-| Startup | Read-only list from the registry and Startup folders |
+| Startup | Applications from the registry and Startup folders, with a switch to turn them on or off |
 | Settings, About | Working |
 
 Cleaning moves files to the Recycle Bin, after you confirm, and the space is freed when
 you empty it. Rebyte never deletes files for good. In Storage it refuses drives, Windows,
 installed programs and home folders as a whole. It does not end processes that Windows
-needs, and nothing in this version changes system settings.
+needs. The only system setting it changes is whether an application opens with Windows.
 
 ## Requirements
 

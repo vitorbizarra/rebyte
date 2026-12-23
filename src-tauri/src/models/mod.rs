@@ -69,14 +69,18 @@ pub struct StartupReport {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StartupEntry {
+    /// Unique within its source.
+    pub id: String,
     pub name: String,
     /// Registry command line, or the path of the item in the Startup folder.
     pub command: String,
     pub source: StartupSource,
     pub enabled: bool,
+    /// False when that needs administrator rights.
+    pub can_change: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum StartupSource {
     UserRegistry,

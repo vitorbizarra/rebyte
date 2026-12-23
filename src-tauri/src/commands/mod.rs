@@ -9,7 +9,7 @@ use crate::{
     models::{
         BinInfo, CleanCheck, CleanProgress, CleanReport, DriveInfo, FolderView, JunkCleanReport,
         JunkKind, JunkReport, ProcessInfo, ResourceSnapshot, ScanProgress, ScanReport,
-        StartupReport, SystemInfo,
+        StartupReport, StartupSource, SystemInfo,
     },
     services::{
         analyzer::Analyzer, cleaner, junk::JunkFinder, monitor::Monitor, processes::Processes,
@@ -47,6 +47,15 @@ pub async fn list_drives() -> AppResult<Vec<DriveInfo>> {
 #[tauri::command]
 pub async fn list_startup_entries() -> AppResult<StartupReport> {
     blocking(startup::list_startup_entries).await
+}
+
+#[tauri::command]
+pub async fn set_startup_enabled(
+    source: StartupSource,
+    id: String,
+    enabled: bool,
+) -> AppResult<()> {
+    blocking(move || startup::set_startup_enabled(source, &id, enabled)).await
 }
 
 #[tauri::command]
