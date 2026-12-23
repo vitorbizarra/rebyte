@@ -13,6 +13,10 @@ pub enum AppError {
     },
     #[error("Access denied: {0}")]
     PermissionDenied(String),
+    #[error("Enter a full path, such as C:\\Users")]
+    InvalidPath,
+    #[error("Cancelled")]
+    Cancelled,
     #[error("{0}")]
     Update(String),
     #[error("Internal error: {0}")]
@@ -36,6 +40,8 @@ impl AppError {
             Self::SystemInfo(_) => "systemInfo",
             Self::Io { .. } => "io",
             Self::PermissionDenied(_) => "permissionDenied",
+            Self::InvalidPath => "invalidPath",
+            Self::Cancelled => "cancelled",
             Self::Update(_) => "update",
             Self::Internal(_) => "internal",
         }

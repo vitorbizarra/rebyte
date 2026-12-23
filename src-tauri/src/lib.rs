@@ -6,7 +6,7 @@ mod updater;
 
 use std::sync::{Arc, Mutex};
 
-use services::monitor::Monitor;
+use services::{analyzer::Analyzer, monitor::Monitor};
 use tauri::{Emitter, Window, WindowEvent};
 
 /// WebView2 does not tell the page that its window was minimised, so the page
@@ -41,6 +41,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Arc::new(Monitor::default()))
+        .manage(Arc::new(Analyzer::default()))
         .manage(updater::PendingUpdate::default())
         .on_window_event(report_minimized)
         .invoke_handler(tauri::generate_handler![
@@ -48,6 +49,9 @@ pub fn run() {
             commands::get_resource_snapshot,
             commands::list_drives,
             commands::list_startup_entries,
+            commands::scan_folder,
+            commands::cancel_scan,
+            commands::get_folder,
             updater::updates_supported,
             updater::check_update,
             updater::download_update,

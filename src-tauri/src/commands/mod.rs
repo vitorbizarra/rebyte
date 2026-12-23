@@ -2,12 +2,15 @@
 
 use std::sync::Arc;
 
-use tauri::State;
+use tauri::{State, ipc::Channel};
 
 use crate::{
     errors::{AppError, AppResult},
-    models::{DriveInfo, ResourceSnapshot, StartupReport, SystemInfo},
-    services::{monitor::Monitor, startup, storage},
+    models::{
+        DriveInfo, FolderView, ResourceSnapshot, ScanProgress, ScanReport, StartupReport,
+        SystemInfo,
+    },
+    services::{analyzer::Analyzer, monitor::Monitor, startup, storage},
 };
 
 async fn blocking<T: Send + 'static>(
@@ -40,4 +43,31 @@ pub async fn list_drives() -> AppResult<Vec<DriveInfo>> {
 #[tauri::command]
 pub async fn list_startup_entries() -> AppResult<StartupReport> {
     blocking(startup::list_startup_entries).await
+}
+
+#[tauri::command]
+pub async fn scan_folder(
+    path: String,
+    on_progress: Channel<ScanProgress>,
+    analyzer: State<'_, Arc<Analyzer>>,
+) -> AppResult<ScanReport> {
+    let analyzer = Arc::clone(&analyzer);
+    blocking(move || {
+        analyzer.scan(&path, |progress| {
+            // Failing only means nobody is listening any more.
+            let _ = on_progress.send(progress);
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub fn cancel_scan(analyzer: State<'_, Arc<Analyzer>>) {
+    analyzer.cancel();
+}
+
+#[tauri::command]
+pub async fn get_folder(id: usize, analyzer: State<'_, Arc<Analyzer>>) -> AppResult<FolderView> {
+    let analyzer = Arc::clone(&analyzer);
+    blocking(move || analyzer.folder(id)).await
 }

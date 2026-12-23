@@ -86,3 +86,67 @@ pub enum StartupSource {
     UserFolder,
     CommonFolder,
 }
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScanProgress {
+    pub files: u64,
+    pub folders: usize,
+    pub bytes: u64,
+    /// A folder about to be read.
+    pub path: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ScanReport {
+    pub folder: FolderView,
+    /// Folders whose contents are missing from the totals.
+    pub unreadable_folders: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FolderView {
+    pub id: usize,
+    pub path: String,
+    /// From the scanned folder down to this one, both included.
+    pub ancestors: Vec<FolderCrumb>,
+    pub size_bytes: u64,
+    pub files: u64,
+    pub folders: u64,
+    pub unreadable: bool,
+    /// Largest first. Together they add up to `size_bytes`.
+    pub items: Vec<StorageItem>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FolderCrumb {
+    pub id: usize,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StorageItem {
+    /// Only folders can be opened.
+    pub id: Option<usize>,
+    pub kind: ItemKind,
+    /// Empty for `Other`.
+    pub name: String,
+    pub size_bytes: u64,
+    /// Files inside a folder, or items grouped into `Other`.
+    pub count: u64,
+    pub unreadable: bool,
+    /// Only for the levels the ring draws, and only when large enough to see.
+    pub children: Vec<StorageItem>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ItemKind {
+    Folder,
+    File,
+    Other,
+}
