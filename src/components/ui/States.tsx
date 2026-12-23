@@ -45,23 +45,3 @@ export function ResourceView<T>({
     </>
   );
 }
-
-/** For parts of the product that do not exist yet. Never looks operational. */
-export function NotBuilt({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="max-w-xl">
-      <p className="flex flex-wrap items-center gap-3">
-        <StatusTag status="unavailable" label="NOT BUILT" />
-        {title}
-      </p>
-      <ul className="mt-3 space-y-1 text-muted">
-        {items.map((item) => (
-          <li key={item} className="flex gap-3">
-            <span aria-hidden="true">·</span>
-            {item}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
