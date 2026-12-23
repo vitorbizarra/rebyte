@@ -121,6 +121,46 @@ export interface CleanReport {
   folder: FolderView;
 }
 
+export type JunkKind = "temporary" | "browserCache" | "crashReports" | "graphicsCache";
+
+export interface JunkReport {
+  /** One of each kind, also when nothing was found. */
+  categories: JunkCategory[];
+  /** Their caches are left out until they are closed. */
+  openPrograms: string[];
+}
+
+export interface JunkCategory {
+  kind: JunkKind;
+  sizeBytes: number;
+  files: number;
+  /** Largest first. */
+  items: JunkItem[];
+  /** Smaller items that are counted but not in `items`. */
+  unlisted: number;
+}
+
+/** A file or folder that is moved as a whole. */
+export interface JunkItem {
+  /** Only valid for the report it came with. */
+  id: number;
+  path: string;
+  sizeBytes: number;
+  files: number;
+}
+
+export interface JunkCleanReport {
+  moved: number;
+  failed: number;
+  movedBytes: number;
+  left: JunkReport;
+}
+
+export interface BinInfo {
+  items: number;
+  sizeBytes: number;
+}
+
 export interface ProcessInfo {
   pid: number;
   name: string;

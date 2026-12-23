@@ -1,11 +1,15 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import type {
   AppError,
+  BinInfo,
   CleanCheck,
   CleanProgress,
   CleanReport,
   DriveInfo,
   FolderView,
+  JunkCleanReport,
+  JunkKind,
+  JunkReport,
   ProcessInfo,
   ResourceSnapshot,
   ScanProgress,
@@ -47,6 +51,18 @@ export const ipc = {
   checkClean: (id: number) => call<CleanCheck>("check_clean", { id }),
   cleanFolder: (id: number, onProgress: (progress: CleanProgress) => void) =>
     call<CleanReport>("clean_folder", { id, onProgress: new Channel<CleanProgress>(onProgress) }),
+  scanJunk: () => call<JunkReport>("scan_junk"),
+  /** Stops a scan, or a cleanup, which then reports what it had done. */
+  stopJunk: () => call<void>("stop_junk"),
+  /** Ids come from the last report. */
+  cleanJunk: (kinds: JunkKind[], except: number[], onProgress: (progress: CleanProgress) => void) =>
+    call<JunkCleanReport>("clean_junk", {
+      kinds,
+      except,
+      onProgress: new Channel<CleanProgress>(onProgress),
+    }),
+  getRecycleBin: () => call<BinInfo>("get_recycle_bin"),
+  openRecycleBin: () => call<void>("open_recycle_bin"),
   listProcesses: () => call<ProcessInfo[]>("list_processes"),
   /** The start time makes sure it is still the same process. */
   endProcess: (pid: number, startedAt: number) => call<void>("end_process", { pid, startedAt }),

@@ -10,6 +10,7 @@ import { SettingsPage } from "./features/settings/SettingsPage";
 import { StartupPage } from "./features/startup/StartupPage";
 import { StoragePage } from "./features/storage/StoragePage";
 import { useExplorer } from "./hooks/useExplorer";
+import { useJunk } from "./hooks/useJunk";
 import { useSettings } from "./hooks/useSettings";
 import { SystemProvider, useSystem } from "./hooks/useSystem";
 import { useUpdater } from "./hooks/useUpdater";
@@ -40,6 +41,7 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { refreshAll } = useSystem();
   const explorer = useExplorer();
+  const junk = useJunk();
   const [processQuery, setProcessQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
 
@@ -80,8 +82,8 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
   );
 
   const pages: Record<SectionId, () => ReactNode> = {
-    overview: () => <OverviewPage onNavigate={setSection} />,
-    cleaner: () => <CleanerPage />,
+    overview: () => <OverviewPage junk={junk} onNavigate={setSection} />,
+    cleaner: () => <CleanerPage junk={junk} />,
     memory: () => (
       <MemoryPage
         onOpenProcess={(process) => {

@@ -108,6 +108,17 @@ impl Processes {
     }
 }
 
+/// Lower-case file names of everything that is running.
+pub fn running_names() -> AppResult<HashSet<String>> {
+    let mut system = new_system()?;
+    system.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
+    Ok(system
+        .processes()
+        .values()
+        .map(|process| process.name().to_string_lossy().to_lowercase())
+        .collect())
+}
+
 fn new_system() -> AppResult<System> {
     System::new().map_err(|e| AppError::SystemInfo(e.to_string()))
 }

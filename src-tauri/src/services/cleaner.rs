@@ -9,7 +9,7 @@ use std::{
 
 use crate::{
     errors::{AppError, AppResult},
-    models::CleanProgress,
+    models::{BinInfo, CleanProgress},
     services::storage,
 };
 
@@ -55,16 +55,23 @@ pub fn is_synced(folder: &Path) -> bool {
         .any(|root| folder.starts_with(root))
 }
 
-#[cfg(windows)]
 pub fn clean(
     folder: &Path,
-    cancel: &AtomicBool,
+    stop: &AtomicBool,
+    on_progress: impl Fn(CleanProgress) + Send,
+) -> AppResult<Outcome> {
+    move_to_bin(&entries(folder)?, stop, on_progress)
+}
+
+/// The caller has to know that these may go: only `entries` checks that.
+#[cfg(windows)]
+pub fn move_to_bin(
+    paths: &[PathBuf],
+    stop: &AtomicBool,
     on_progress: impl Fn(CleanProgress) + Send,
 ) -> AppResult<Outcome> {
     use super::recycle::RecycleBin;
 
-    let entries = entries(folder)?;
-    let total = entries.len();
     // COM belongs to a thread, so it gets one that ends with the work.
     std::thread::scope(|scope| {
         let work = scope.spawn(move || {
@@ -73,12 +80,15 @@ pub fn clean(
                 moved: 0,
                 failed: 0,
             };
-            for (done, entry) in entries.iter().enumerate() {
-                if cancel.load(Ordering::Relaxed) {
+            for (done, path) in paths.iter().enumerate() {
+                if stop.load(Ordering::Relaxed) {
                     break;
                 }
-                on_progress(CleanProgress { done, total });
-                if bin.take(entry) {
+                on_progress(CleanProgress {
+                    done,
+                    total: paths.len(),
+                });
+                if bin.take(path) {
                     outcome.moved += 1;
                 } else {
                     outcome.failed += 1;
@@ -92,8 +102,31 @@ pub fn clean(
 }
 
 #[cfg(not(windows))]
-pub fn clean(_: &Path, _: &AtomicBool, _: impl Fn(CleanProgress) + Send) -> AppResult<Outcome> {
+pub fn move_to_bin(
+    _: &[PathBuf],
+    _: &AtomicBool,
+    _: impl Fn(CleanProgress) + Send,
+) -> AppResult<Outcome> {
     Err(AppError::Internal("cleaning needs Windows".into()))
+}
+
+#[cfg(windows)]
+pub fn bin_info() -> AppResult<BinInfo> {
+    super::recycle::info().map_err(|e| AppError::Internal(e.to_string()))
+}
+
+#[cfg(not(windows))]
+pub fn bin_info() -> AppResult<BinInfo> {
+    Err(AppError::Internal("the Recycle Bin needs Windows".into()))
+}
+
+/// Emptying it is left to Windows, which asks first.
+pub fn open_bin() -> AppResult<()> {
+    std::process::Command::new("explorer.exe")
+        .arg("shell:RecycleBinFolder")
+        .spawn()
+        .map(drop)
+        .map_err(|e| AppError::io("Could not open the Recycle Bin".to_string(), e))
 }
 
 /// The real path: no links, short names or odd casing that could slip past the rules.

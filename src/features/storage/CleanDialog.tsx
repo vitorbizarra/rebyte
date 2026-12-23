@@ -1,11 +1,11 @@
-import { Meter } from "../../components/charts/Meter";
 import { Button } from "../../components/ui/Button";
+import { CleanProgressMeter } from "../../components/ui/CleanProgressMeter";
 import { Dialog } from "../../components/ui/Dialog";
 import { Loading } from "../../components/ui/States";
 import { StatusTag } from "../../components/ui/StatusTag";
 import type { Cleaning } from "../../hooks/useExplorer";
-import { formatBytes, formatCount, percentOf } from "../../lib/format";
-import type { CleanCheck, CleanProgress } from "../../types/system";
+import { formatBytes, formatCount } from "../../lib/format";
+import type { CleanCheck } from "../../types/system";
 import { itemLabel } from "./StorageRing";
 
 const LISTED = 5;
@@ -56,17 +56,6 @@ export function CleanDialog({ cleaning, onConfirm, onStop, onClose }: CleanDialo
         </p>
       )}
     </Dialog>
-  );
-}
-
-export function CleanProgressMeter({ progress }: { progress: CleanProgress | null }) {
-  return (
-    <p role="status" className="flex flex-wrap items-center gap-3">
-      <Meter label="Progress" percent={progress ? percentOf(progress.done, progress.total) : 0} width={40} />
-      {progress
-        ? `${progress.done.toLocaleString("en")} of ${progress.total.toLocaleString("en")}`
-        : "Starting"}
-    </p>
   );
 }
 

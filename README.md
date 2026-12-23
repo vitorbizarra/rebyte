@@ -11,17 +11,17 @@ v0.1.0 is the application foundation.
 | Section | State |
 |---|---|
 | Overview | Live CPU, memory, drives and startup count |
+| Cleaner | Finds old temporary files, browser and graphics caches and crash reports. You choose what goes |
 | Memory | Live usage, history and the processes using the most |
 | Storage | Drives, capacity, and a ring to explore what fills a drive or folder. Opens a terminal there or cleans it |
+| Processes | Search, sorting and details. Ends a process after you confirm |
 | Startup | Read-only list from the registry and Startup folders |
 | Settings, About | Working |
-| Processes | Search, sorting and details. Ends a process after you confirm |
-| Cleaner | Not built. The page says so |
 
-Cleaning a folder moves its contents to the Recycle Bin, after you confirm. Rebyte never
-deletes files for good, and refuses drives, Windows, installed programs and home folders
-as a whole. It does not end processes that Windows needs, and nothing in this version
-changes system settings.
+Cleaning moves files to the Recycle Bin, after you confirm, and the space is freed when
+you empty it. Rebyte never deletes files for good. In Storage it refuses drives, Windows,
+installed programs and home folders as a whole. It does not end processes that Windows
+needs, and nothing in this version changes system settings.
 
 ## Requirements
 

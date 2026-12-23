@@ -7,12 +7,13 @@ use tauri::{State, ipc::Channel};
 use crate::{
     errors::{AppError, AppResult},
     models::{
-        CleanCheck, CleanProgress, CleanReport, DriveInfo, FolderView, ProcessInfo,
-        ResourceSnapshot, ScanProgress, ScanReport, StartupReport, SystemInfo,
+        BinInfo, CleanCheck, CleanProgress, CleanReport, DriveInfo, FolderView, JunkCleanReport,
+        JunkKind, JunkReport, ProcessInfo, ResourceSnapshot, ScanProgress, ScanReport,
+        StartupReport, SystemInfo,
     },
     services::{
-        analyzer::Analyzer, cleaner, monitor::Monitor, processes::Processes, startup, storage,
-        terminal,
+        analyzer::Analyzer, cleaner, junk::JunkFinder, monitor::Monitor, processes::Processes,
+        startup, storage, terminal,
     },
 };
 
@@ -119,6 +120,44 @@ pub async fn clean_folder(
         })
     })
     .await
+}
+
+#[tauri::command]
+pub async fn scan_junk(finder: State<'_, Arc<JunkFinder>>) -> AppResult<JunkReport> {
+    let finder = Arc::clone(&finder);
+    blocking(move || finder.scan()).await
+}
+
+#[tauri::command]
+pub fn stop_junk(finder: State<'_, Arc<JunkFinder>>) {
+    finder.stop();
+}
+
+/// Takes ids from the last scan, never paths.
+#[tauri::command]
+pub async fn clean_junk(
+    kinds: Vec<JunkKind>,
+    except: Vec<usize>,
+    on_progress: Channel<CleanProgress>,
+    finder: State<'_, Arc<JunkFinder>>,
+) -> AppResult<JunkCleanReport> {
+    let finder = Arc::clone(&finder);
+    blocking(move || {
+        finder.clean(&kinds, &except, |progress| {
+            let _ = on_progress.send(progress);
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn get_recycle_bin() -> AppResult<BinInfo> {
+    blocking(cleaner::bin_info).await
+}
+
+#[tauri::command]
+pub async fn open_recycle_bin() -> AppResult<()> {
+    blocking(cleaner::open_bin).await
 }
 
 #[tauri::command]

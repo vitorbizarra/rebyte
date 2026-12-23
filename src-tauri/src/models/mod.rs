@@ -1,6 +1,6 @@
 //! Data sent to the UI. Mirrored by hand in `src/types/system.ts`.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -176,6 +176,63 @@ pub enum ItemKind {
     Folder,
     File,
     Other,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum JunkKind {
+    Temporary,
+    BrowserCache,
+    CrashReports,
+    GraphicsCache,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JunkReport {
+    /// One of each kind, also when nothing was found.
+    pub categories: Vec<JunkCategory>,
+    /// Their caches are left out until they are closed.
+    pub open_programs: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JunkCategory {
+    pub kind: JunkKind,
+    pub size_bytes: u64,
+    pub files: u64,
+    /// Largest first.
+    pub items: Vec<JunkItem>,
+    /// Smaller items that are counted but not in `items`.
+    pub unlisted: usize,
+}
+
+/// A file or folder that is moved as a whole.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JunkItem {
+    pub id: usize,
+    pub path: String,
+    pub size_bytes: u64,
+    pub files: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JunkCleanReport {
+    pub moved: usize,
+    pub failed: usize,
+    pub moved_bytes: u64,
+    /// With new ids.
+    pub left: JunkReport,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BinInfo {
+    pub items: u64,
+    pub size_bytes: u64,
 }
 
 #[derive(Debug, Clone, Serialize)]

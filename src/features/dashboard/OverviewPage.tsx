@@ -1,4 +1,4 @@
-import { FolderSearch, HardDrive, ScanLine } from "lucide-react";
+import { HardDrive, ScanLine } from "lucide-react";
 import type { ReactNode } from "react";
 import { HistoryChart } from "../../components/charts/HistoryChart";
 import { Meter } from "../../components/charts/Meter";
@@ -7,14 +7,21 @@ import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { ResourceView } from "../../components/ui/States";
 import { type Status, StatusTag } from "../../components/ui/StatusTag";
+import type { Junk } from "../../hooks/useJunk";
 import type { Resource } from "../../hooks/usePolling";
 import { useSystem } from "../../hooks/useSystem";
-import { formatPercent, formatUptime, memoryLevel, percentOf } from "../../lib/format";
+import { formatBytes, formatPercent, formatUptime, memoryLevel, percentOf } from "../../lib/format";
+import { recoverable } from "../../lib/junk";
 import type { SectionId } from "../../lib/sections";
 import { MemoryFigures } from "../memory/MemoryFigures";
 import { DriveTable } from "../storage/DriveTable";
 
-export function OverviewPage({ onNavigate }: { onNavigate: (id: SectionId) => void }) {
+interface OverviewPageProps {
+  junk: Junk;
+  onNavigate: (id: SectionId) => void;
+}
+
+export function OverviewPage({ junk, onNavigate }: OverviewPageProps) {
   const { info, resources, drives } = useSystem();
   const uptime = resources.data?.uptimeSeconds;
   const machine = [
@@ -35,23 +42,21 @@ export function OverviewPage({ onNavigate }: { onNavigate: (id: SectionId) => vo
         </ResourceView>
       </Panel>
       <div className="grid gap-4 lg:grid-cols-2">
-        <StatusPanel />
+        <StatusPanel junk={junk} />
         <Panel title="Quick actions">
-          <div className="flex flex-col items-start gap-2">
-            <Button disabled aria-describedby="scan-note">
-              <ScanLine size={16} strokeWidth={1.5} aria-hidden="true" /> Start system scan
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              onClick={() => {
+                junk.scan();
+                onNavigate("cleaner");
+              }}
+            >
+              <ScanLine size={16} strokeWidth={1.5} aria-hidden="true" /> Scan for unnecessary files
             </Button>
-            <p id="scan-note" className="mb-2 text-xs text-muted">
-              Scanning isn't built yet. It arrives with the Cleaner.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="primary" onClick={() => onNavigate("storage")}>
-                <HardDrive size={16} strokeWidth={1.5} aria-hidden="true" /> Explore storage
-              </Button>
-              <Button onClick={() => onNavigate("cleaner")}>
-                <FolderSearch size={16} strokeWidth={1.5} aria-hidden="true" /> Open Cleaner
-              </Button>
-            </div>
+            <Button onClick={() => onNavigate("storage")}>
+              <HardDrive size={16} strokeWidth={1.5} aria-hidden="true" /> Explore storage
+            </Button>
           </div>
         </Panel>
       </div>
@@ -134,7 +139,7 @@ function statusOf(resource: Resource<unknown>): Status {
   return resource.data === null ? "running" : "ok";
 }
 
-function StatusPanel() {
+function StatusPanel({ junk }: { junk: Junk }) {
   const { resources, drives, startup } = useSystem();
   const entries = startup.data?.entries;
   const incomplete = !!startup.data?.warnings.length;
@@ -152,11 +157,17 @@ function StatusPanel() {
             ? `${entries.length} detected, ${entries.filter((e) => e.enabled).length} enabled${incomplete ? " (incomplete)" : ""}`
             : (startup.error?.message ?? "Reading")}
         </StatusRow>
-        <StatusRow status="unavailable" name="Recoverable">
-          Unknown until a scan runs
+        <StatusRow status={junk.scanning ? "running" : junk.report ? "ok" : "unavailable"} name="Recoverable">
+          {junk.scanning
+            ? "Scanning"
+            : junk.report
+              ? `${formatBytes(recoverable(junk.report))} in unnecessary files`
+              : "Unknown until a scan runs"}
         </StatusRow>
-        <StatusRow status="unavailable" name="Last scan">
-          Never
+        <StatusRow status={junk.scannedAt ? "ok" : "unavailable"} name="Last scan">
+          {junk.scannedAt
+            ? junk.scannedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "Not since Rebyte opened"}
         </StatusRow>
       </dl>
     </Panel>

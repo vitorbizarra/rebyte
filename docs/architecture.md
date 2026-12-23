@@ -31,6 +31,11 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `open_terminal` | Nothing | On the button in Storage |
 | `check_clean` | What cleaning would move, read again from disk | Before asking to confirm |
 | `clean_folder` | How many items moved or stayed, with progress through a channel | On confirming |
+| `scan_junk` | Unnecessary files by category | When the user starts a scan |
+| `clean_junk` | How much moved or stayed, and what is left | On confirming |
+| `stop_junk` | Nothing | On Cancel or Stop |
+| `get_recycle_bin` | Items and size | On opening the Cleaner, and after cleaning |
+| `open_recycle_bin` | Nothing | On the button in the Cleaner |
 | `list_processes` | Running processes with CPU and memory | Every 1, 2, 5 or 10 s, only while Processes or Memory is open |
 | `end_process` | Nothing | On confirming |
 
@@ -101,8 +106,11 @@ Navigation, state and charts are small enough not to need libraries.
 - `services/cleaner.rs` refuses whole drives, Windows, installed programs, user folders as
   a whole and network folders. It checks real paths, so links and short names do not get
   around it. It leaves links in the folder alone.
-- The window names folders by their id in the last scan, never by path, when it asks to
-  clean one or open a terminal.
+- `services/junk.rs` looks only in a fixed list of folders in the user's profile. Temporary
+  files count once nothing in them was created or changed for a week, browser caches only
+  while the browser is closed. Both are checked again right before moving.
+- The window names folders and files by their id in the last scan, never by path, when it asks to
+  clean or to open a terminal.
 - `services/processes.rs` refuses to end processes that Windows needs, and Rebyte itself. A
   process is named by its number and start time, so a new one that got the same number is
   never ended by mistake.

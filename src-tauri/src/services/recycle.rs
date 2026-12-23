@@ -14,11 +14,28 @@ use windows::{
         UI::Shell::{
             FOF_NO_UI, FOFX_ADDUNDORECORD, FOFX_RECYCLEONDELETE, FileOperation, IFileOperation,
             IFileOperationProgressSink, IFileOperationProgressSink_Impl, IShellItem,
-            SHCreateItemFromParsingName, TSF_DELETE_RECYCLE_IF_POSSIBLE,
+            SHCreateItemFromParsingName, SHQUERYRBINFO, SHQueryRecycleBinW,
+            TSF_DELETE_RECYCLE_IF_POSSIBLE,
         },
     },
     core::{HRESULT, HSTRING, PCWSTR, Ref, Result, implement},
 };
+
+use crate::models::BinInfo;
+
+/// What is in the bins of all drives.
+pub fn info() -> Result<BinInfo> {
+    let mut info = SHQUERYRBINFO {
+        cbSize: size_of::<SHQUERYRBINFO>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: `info` outlives the call and its size is set.
+    unsafe { SHQueryRecycleBinW(PCWSTR::null(), &mut info) }?;
+    Ok(BinInfo {
+        items: info.i64NumItems.max(0) as u64,
+        size_bytes: info.i64Size.max(0) as u64,
+    })
+}
 
 /// Keeps COM running on the current thread, which should do nothing else.
 pub struct RecycleBin(());

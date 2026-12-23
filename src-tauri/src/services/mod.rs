@@ -2,6 +2,7 @@
 
 pub mod analyzer;
 pub mod cleaner;
+pub mod junk;
 pub mod monitor;
 pub mod processes;
 #[cfg(windows)]
