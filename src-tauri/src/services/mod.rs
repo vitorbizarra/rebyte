@@ -3,6 +3,7 @@
 pub mod analyzer;
 pub mod cleaner;
 pub mod monitor;
+pub mod processes;
 #[cfg(windows)]
 mod recycle;
 pub mod startup;

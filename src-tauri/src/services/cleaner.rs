@@ -23,10 +23,10 @@ pub struct Outcome {
 pub fn entries(folder: &Path) -> AppResult<Vec<PathBuf>> {
     let folder = resolve(folder)?;
     if let Some(reason) = Places::on_this_machine().reason_to_keep(&folder) {
-        return Err(AppError::Protected(reason));
+        return Err(refusal(reason));
     }
     if !is_on_local_drive(&folder)? {
-        return Err(AppError::Protected("network folders have no Recycle Bin"));
+        return Err(refusal("network folders have no Recycle Bin"));
     }
 
     let failed = |e| AppError::io(format!("Could not open {}", folder.display()), e);
@@ -38,6 +38,10 @@ pub fn entries(folder: &Path) -> AppResult<Vec<PathBuf>> {
         }
     }
     Ok(entries)
+}
+
+fn refusal(reason: &str) -> AppError {
+    AppError::Protected(format!("Rebyte does not clean this folder: {reason}"))
 }
 
 /// Whether deleting here also deletes from the cloud and the user's other devices.

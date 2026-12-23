@@ -7,7 +7,7 @@ import { type Resource, usePolling } from "./usePolling";
 export const HISTORY_LENGTH = 60;
 const DRIVES_REFRESH_MS = 30_000;
 /** The first CPU reading needs a second sample; fetch it quickly. */
-const WARM_UP_MS = 400;
+export const WARM_UP_MS = 400;
 
 export interface Sample {
   at: number;
@@ -16,6 +16,8 @@ export interface Sample {
 }
 
 interface SystemState {
+  /** How often live readings update. */
+  refreshMs: number;
   info: Resource<SystemInfo>;
   resources: Resource<ResourceSnapshot>;
   history: Sample[];
@@ -54,6 +56,7 @@ export function SystemProvider({ refreshMs, children }: { refreshMs: number; chi
 
   const value = useMemo<SystemState>(
     () => ({
+      refreshMs,
       info,
       resources,
       history,
@@ -64,7 +67,7 @@ export function SystemProvider({ refreshMs, children }: { refreshMs: number; chi
       },
     }),
     // Each resource object is rebuilt per render; its contents are what matter.
-    [info.data, info.error, resources.data, resources.error, history, drives.data, drives.error, startup.data, startup.error],
+    [refreshMs, info.data, info.error, resources.data, resources.error, history, drives.data, drives.error, startup.data, startup.error],
   );
   return <SystemContext value={value}>{children}</SystemContext>;
 }

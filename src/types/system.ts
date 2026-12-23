@@ -59,7 +59,7 @@ export interface UpdateInfo {
 }
 
 export interface AppError {
-  kind: "systemInfo" | "io" | "permissionDenied" | "update" | "invalidPath" | "protected" | "cancelled" | "internal" | "backendUnavailable";
+  kind: "systemInfo" | "io" | "permissionDenied" | "update" | "invalidPath" | "protected" | "gone" | "cancelled" | "internal" | "backendUnavailable";
   message: string;
 }
 
@@ -119,4 +119,18 @@ export interface CleanReport {
   moved: number;
   failed: number;
   folder: FolderView;
+}
+
+export interface ProcessInfo {
+  pid: number;
+  name: string;
+  /** Share of the whole processor. Null until the backend has two samples to compare. */
+  cpuPercent: number | null;
+  memoryBytes: number;
+  /** Null when Windows does not tell without administrator rights. */
+  path: string | null;
+  parentPid: number | null;
+  /** Seconds since 1970. With the pid, it identifies the process. */
+  startedAt: number;
+  canEnd: boolean;
 }

@@ -6,6 +6,7 @@ import type {
   CleanReport,
   DriveInfo,
   FolderView,
+  ProcessInfo,
   ResourceSnapshot,
   ScanProgress,
   ScanReport,
@@ -46,6 +47,9 @@ export const ipc = {
   checkClean: (id: number) => call<CleanCheck>("check_clean", { id }),
   cleanFolder: (id: number, onProgress: (progress: CleanProgress) => void) =>
     call<CleanReport>("clean_folder", { id, onProgress: new Channel<CleanProgress>(onProgress) }),
+  listProcesses: () => call<ProcessInfo[]>("list_processes"),
+  /** The start time makes sure it is still the same process. */
+  endProcess: (pid: number, startedAt: number) => call<void>("end_process", { pid, startedAt }),
   updatesSupported: () => call<boolean>("updates_supported"),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   downloadUpdate: (onProgress: (percent: number) => void) =>

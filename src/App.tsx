@@ -40,6 +40,7 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { refreshAll } = useSystem();
   const explorer = useExplorer();
+  const [processQuery, setProcessQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -83,7 +84,7 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
     cleaner: () => <CleanerPage />,
     memory: () => <MemoryPage />,
     storage: () => <StoragePage explorer={explorer} />,
-    processes: () => <ProcessesPage />,
+    processes: () => <ProcessesPage query={processQuery} onQueryChange={setProcessQuery} />,
     startup: () => <StartupPage />,
     settings: renderSettings,
     about: () => <AboutPage />,

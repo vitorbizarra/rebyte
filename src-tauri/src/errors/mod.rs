@@ -15,8 +15,11 @@ pub enum AppError {
     PermissionDenied(String),
     #[error("Enter a full path, such as C:\\Users")]
     InvalidPath,
-    #[error("Rebyte does not clean this folder: {0}")]
-    Protected(&'static str),
+    /// Refused on purpose.
+    #[error("{0}")]
+    Protected(String),
+    #[error("{0}")]
+    Gone(&'static str),
     #[error("Cancelled")]
     Cancelled,
     #[error("{0}")]
@@ -44,6 +47,7 @@ impl AppError {
             Self::PermissionDenied(_) => "permissionDenied",
             Self::InvalidPath => "invalidPath",
             Self::Protected(_) => "protected",
+            Self::Gone(_) => "gone",
             Self::Cancelled => "cancelled",
             Self::Update(_) => "update",
             Self::Internal(_) => "internal",

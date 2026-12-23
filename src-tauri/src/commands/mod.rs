@@ -7,10 +7,13 @@ use tauri::{State, ipc::Channel};
 use crate::{
     errors::{AppError, AppResult},
     models::{
-        CleanCheck, CleanProgress, CleanReport, DriveInfo, FolderView, ResourceSnapshot,
-        ScanProgress, ScanReport, StartupReport, SystemInfo,
+        CleanCheck, CleanProgress, CleanReport, DriveInfo, FolderView, ProcessInfo,
+        ResourceSnapshot, ScanProgress, ScanReport, StartupReport, SystemInfo,
     },
-    services::{analyzer::Analyzer, cleaner, monitor::Monitor, startup, storage, terminal},
+    services::{
+        analyzer::Analyzer, cleaner, monitor::Monitor, processes::Processes, startup, storage,
+        terminal,
+    },
 };
 
 async fn blocking<T: Send + 'static>(
@@ -116,4 +119,20 @@ pub async fn clean_folder(
         })
     })
     .await
+}
+
+#[tauri::command]
+pub async fn list_processes(processes: State<'_, Arc<Processes>>) -> AppResult<Vec<ProcessInfo>> {
+    let processes = Arc::clone(&processes);
+    blocking(move || processes.list()).await
+}
+
+#[tauri::command]
+pub async fn end_process(
+    pid: u32,
+    started_at: u64,
+    processes: State<'_, Arc<Processes>>,
+) -> AppResult<()> {
+    let processes = Arc::clone(&processes);
+    blocking(move || processes.end(pid, started_at)).await
 }

@@ -13,8 +13,8 @@ export function formatBytes(bytes: number): string {
 }
 
 /** `1 file`, `1,204 files`. */
-export function formatCount(count: number, noun: string): string {
-  return `${count.toLocaleString("en")} ${noun}${count === 1 ? "" : "s"}`;
+export function formatCount(count: number, noun: string, plural = `${noun}s`): string {
+  return `${count.toLocaleString("en")} ${count === 1 ? noun : plural}`;
 }
 
 /** The last part of a path. A drive stays as it is. */
@@ -28,6 +28,11 @@ export function percentOf(part: number, total: number): number {
 
 export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
+}
+
+/** One decimal, because most single processes are below 1%. */
+export function formatLoad(percent: number): string {
+  return `${percent.toFixed(1)}%`;
 }
 
 export function formatUptime(seconds: number): string {

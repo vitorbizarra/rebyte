@@ -31,6 +31,8 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `open_terminal` | Nothing | On the button in Storage |
 | `check_clean` | What cleaning would move, read again from disk | Before asking to confirm |
 | `clean_folder` | How many items moved or stayed, with progress through a channel | On confirming |
+| `list_processes` | Running processes with CPU and memory | Every 1, 2, 5 or 10 s, only while Processes is open |
+| `end_process` | Nothing | On confirming |
 
 CPU load is the difference between two samples, so the first response has a null
 `usagePercent`, as does the first one after a pause of more than 15 seconds.
@@ -101,6 +103,9 @@ Navigation, state and charts are small enough not to need libraries.
   around it. It leaves links in the folder alone.
 - The window names folders by their id in the last scan, never by path, when it asks to
   clean one or open a terminal.
+- `services/processes.rs` refuses to end processes that Windows needs, and Rebyte itself. A
+  process is named by its number and start time, so a new one that got the same number is
+  never ended by mistake.
 - The window may call Rebyte's commands and listen for events. No other Tauri core or
   plugin permission is granted.
 - The content security policy blocks remote content.

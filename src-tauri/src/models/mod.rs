@@ -177,3 +177,19 @@ pub enum ItemKind {
     File,
     Other,
 }
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProcessInfo {
+    pub pid: u32,
+    pub name: String,
+    /// Share of the whole processor, 0-100. `None` until two samples exist to compare.
+    pub cpu_percent: Option<f32>,
+    /// What it holds in physical memory, including parts it shares with others.
+    pub memory_bytes: u64,
+    pub path: Option<String>,
+    pub parent_pid: Option<u32>,
+    /// Seconds since 1970. With the pid, it identifies the process.
+    pub started_at: u64,
+    pub can_end: bool,
+}

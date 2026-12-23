@@ -12,7 +12,7 @@ use crate::{
 
 /// After a gap this long (minimised window, sleep) the CPU delta would average
 /// the whole gap instead of describing the present, so it is discarded.
-const STALE_SAMPLE_AFTER: Duration = Duration::from_secs(15);
+pub const STALE_SAMPLE_AFTER: Duration = Duration::from_secs(15);
 
 /// Samples CPU and memory on demand. There is no background thread: CPU load is
 /// the difference between two consecutive calls, so the state lives here.
