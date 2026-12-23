@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The UI calls Rebyte's own commands and listens for the window being minimised. Nothing else is granted.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen"]
+}
