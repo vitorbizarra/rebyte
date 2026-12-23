@@ -1,0 +1,142 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching "version" in tauri.conf.json) to build the
+# Windows installer and attach it to a draft GitHub Release for review.
+#
+# The release notes come from .github/release-notes/<tag>.md, committed before
+# tagging. They become the release body and the notes the app shows with the
+# update.
+#
+# Installed copies update from latest.json, which only counts once the draft is
+# published. The package is signed with TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD, both repository secrets.
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  create-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.release.outputs.id }}
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the app version
+        run: |
+          for file in src-tauri/tauri.conf.json package.json; do
+            version=$(node -p "require('./$file').version")
+            if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match version v$version in $file"
+              exit 1
+            fi
+          done
+
+      - name: Check the update signing keys
+        env:
+          PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::Missing the TAURI_SIGNING_PRIVATE_KEY secret"
+            exit 1
+          fi
+          if [ -z "$(node -p "require('./src-tauri/tauri.conf.json').plugins.updater.pubkey")" ]; then
+            echo "::error::Missing the updater public key in tauri.conf.json"
+            exit 1
+          fi
+
+      - name: Read the release notes
+        id: notes
+        run: |
+          file=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ ! -s "$file" ]; then
+            echo "::error::Missing release notes: $file"
+            exit 1
+          fi
+          end="notes-$(uuidgen)"
+          {
+            echo "notes<<$end"
+            tr -d '\r' < "$file"
+            echo
+            echo "$end"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create the draft release, or reuse the one from an earlier run
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          file=".github/release-notes/$GITHUB_REF_NAME.md"
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\" and .draft) | .id" | head -n 1)
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$GITHUB_REF_NAME" \
+              -f name="Rebyte $GITHUB_REF_NAME" \
+              -F body=@"$file" \
+              -F draft=true \
+              --jq .id)
+            echo "Created draft release $id"
+          else
+            echo "Reusing draft release $id"
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  publish-tauri:
+    needs: create-release
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.create-release.outputs.id }}
+          releaseBody: ${{ needs.create-release.outputs.notes }}
+          args: --config src-tauri/tauri.release.conf.json
+          uploadUpdaterJson: true
+          # latest.json already carries the signature.
+          uploadUpdaterSignatures: false
+
+  check-updater:
+    needs: [create-release, publish-tauri]
+    permissions:
+      # Drafts are only visible with write access.
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check latest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ needs.create-release.outputs.id }}
+        run: |
+          asset=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
+            --jq '.[] | select(.name == "latest.json") | .id')
+          gh api -H "Accept: application/octet-stream" \
+            "repos/$GITHUB_REPOSITORY/releases/assets/$asset" > latest.json
+          node .github/scripts/check-updater.mjs latest.json src-tauri/tauri.conf.json
