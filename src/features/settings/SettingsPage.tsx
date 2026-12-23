@@ -1,4 +1,5 @@
 import { Page } from "../../components/layout/Page";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Panel } from "../../components/ui/Panel";
 import type { Updater } from "../../hooks/useUpdater";
 import { REFRESH_OPTIONS, type Settings } from "../../hooks/useSettings";
@@ -12,7 +13,7 @@ interface SettingsPageProps {
 
 export function SettingsPage({ settings, updater, onChange }: SettingsPageProps) {
   return (
-    <Page title="Settings">
+    <Page title="Settings" mascot={<Mascot scene="fixing" />}>
       <Panel title="Monitoring">
         <fieldset>
           <legend>Update CPU and memory every</legend>

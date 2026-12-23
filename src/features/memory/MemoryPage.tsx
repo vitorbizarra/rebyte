@@ -1,6 +1,7 @@
 import { HistoryChart } from "../../components/charts/HistoryChart";
 import { Meter } from "../../components/charts/Meter";
 import { Page } from "../../components/layout/Page";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Panel } from "../../components/ui/Panel";
 import { ResourceView } from "../../components/ui/States";
 import { useSystem } from "../../hooks/useSystem";
@@ -12,7 +13,7 @@ import { TopProcesses } from "./TopProcesses";
 export function MemoryPage({ onOpenProcess }: { onOpenProcess: (process: ProcessInfo) => void }) {
   const { resources, history } = useSystem();
   return (
-    <Page title="Memory">
+    <Page title="Memory" mascot={<Mascot scene="memory" />}>
       <Panel title="Physical memory">
         <ResourceView resource={resources} loadingLabel="Reading memory">
           {({ memory }) => {

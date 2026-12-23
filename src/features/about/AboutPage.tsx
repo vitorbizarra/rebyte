@@ -1,5 +1,6 @@
 import { version } from "../../../package.json";
 import { Page } from "../../components/layout/Page";
+import { Portrait } from "../../components/mascot/Portrait";
 import { Panel } from "../../components/ui/Panel";
 import { ResourceView } from "../../components/ui/States";
 import { useSystem } from "../../hooks/useSystem";
@@ -9,11 +10,14 @@ export function AboutPage() {
   const { info } = useSystem();
   return (
     <Page title="About">
-      <div className="py-2">
-        <pre role="img" aria-label="Rebyte" className="text-xs leading-[0.95rem]">
-          {BANNER}
-        </pre>
-        <p className="mt-5 text-muted">System utilities v{version}</p>
+      <div className="flex flex-wrap items-center justify-between gap-6 py-2">
+        <div>
+          <pre role="img" aria-label="Rebyte" className="text-xs leading-[0.95rem]">
+            {BANNER}
+          </pre>
+          <p className="mt-5 text-muted">System utilities v{version}</p>
+        </div>
+        <Portrait />
       </div>
       <Panel title="Privacy">
         <p className="max-w-xl">

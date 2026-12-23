@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { HistoryChart } from "../../components/charts/HistoryChart";
 import { Meter } from "../../components/charts/Meter";
 import { Page } from "../../components/layout/Page";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { ResourceView } from "../../components/ui/States";
@@ -31,7 +32,7 @@ export function OverviewPage({ junk, onNavigate }: OverviewPageProps) {
   ].filter(Boolean);
 
   return (
-    <Page title="Overview" aside={machine.join(" · ")}>
+    <Page title="Overview" mascot={<Mascot scene="watching" />} aside={machine.join(" · ")}>
       <div className="grid gap-4 lg:grid-cols-2">
         <CpuPanel />
         <MemoryPanel />

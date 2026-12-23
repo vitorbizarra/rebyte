@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Page } from "../../components/layout/Page";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { ResourceView } from "../../components/ui/States";
@@ -27,7 +28,7 @@ export function ProcessesPage({ query, onQueryChange }: ProcessesPageProps) {
   );
 
   return (
-    <Page title="Processes">
+    <Page title="Processes" mascot={<Mascot scene="searching" />}>
       <Panel title="Running processes" aside={processes.data && formatCount(processes.data.length, "process", "processes")}>
         <ResourceView resource={processes} loadingLabel="Reading processes">
           {(all) => (

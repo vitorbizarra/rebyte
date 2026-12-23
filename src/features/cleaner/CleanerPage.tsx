@@ -1,6 +1,7 @@
 import { ScanLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Page } from "../../components/layout/Page";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { ErrorState, Loading } from "../../components/ui/States";
@@ -18,22 +19,28 @@ export function CleanerPage({ junk }: { junk: Junk }) {
   const { report, scanning, readBin } = junk;
   useEffect(readBin, [readBin]);
   return (
-    <Page title="Cleaner">
-      <div className="pt-3">
-        <Window title="Files programs leave behind">
-          {junk.error && <ErrorState error={junk.error} onRetry={junk.scan} />}
-          {scanning ? (
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <Loading label="Looking through temporary files and caches" />
-              <Button onClick={junk.stop}>Cancel</Button>
-            </div>
-          ) : report ? (
-            <Result junk={junk} report={report} />
-          ) : (
-            <Start onScan={junk.scan} />
-          )}
-        </Window>
-      </div>
+    <Page
+      title="Cleaner"
+      mascot={
+        <Mascot
+          scene={report && !scanning && recoverable(report) === 0 ? "asleep" : "digging"}
+          busy={scanning || junk.cleaning !== null}
+        />
+      }
+    >
+      <Window title="Files programs leave behind">
+        {junk.error && <ErrorState error={junk.error} onRetry={junk.scan} />}
+        {scanning ? (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Loading label="Looking through temporary files and caches" />
+            <Button onClick={junk.stop}>Cancel</Button>
+          </div>
+        ) : report ? (
+          <Result junk={junk} report={report} />
+        ) : (
+          <Start onScan={junk.scan} />
+        )}
+      </Window>
       <Panel title="Recycle Bin" aside={junk.bin && formatBytes(junk.bin.sizeBytes)}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="min-w-0 flex-1 basis-80 text-muted">

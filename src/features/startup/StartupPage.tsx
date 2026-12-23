@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Page } from "../../components/layout/Page";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { ResourceView } from "../../components/ui/States";
@@ -35,7 +36,11 @@ export function StartupPage() {
   };
 
   return (
-    <Page title="Startup" aside={<Button onClick={startup.refresh}>Refresh</Button>}>
+    <Page
+      title="Startup"
+      mascot={<Mascot scene="waking" />}
+      aside={<Button onClick={startup.refresh}>Refresh</Button>}
+    >
       <Panel title="Startup applications" aside={startup.data?.entries.length}>
         <ResourceView resource={startup} loadingLabel="Reading startup entries">
           {({ entries, warnings }) => (
