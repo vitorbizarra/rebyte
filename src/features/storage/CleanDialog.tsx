@@ -1,11 +1,11 @@
-import { useEffect, useRef } from "react";
 import { Meter } from "../../components/charts/Meter";
 import { Button } from "../../components/ui/Button";
+import { Dialog } from "../../components/ui/Dialog";
 import { Loading } from "../../components/ui/States";
 import { StatusTag } from "../../components/ui/StatusTag";
 import type { Cleaning } from "../../hooks/useExplorer";
 import { formatBytes, formatCount, percentOf } from "../../lib/format";
-import type { CleanCheck } from "../../types/system";
+import type { CleanCheck, CleanProgress } from "../../types/system";
 import { itemLabel } from "./StorageRing";
 
 const LISTED = 5;
@@ -17,72 +17,56 @@ interface CleanDialogProps {
   onClose: () => void;
 }
 
-/** Mounted only while open. The native dialog handles focus trapping and Escape. */
 export function CleanDialog({ cleaning, onConfirm, onStop, onClose }: CleanDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const { path, step } = cleaning;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-
+  const running = step.name === "cleaning";
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="clean-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        // While files are moving, only Stop ends it.
-        if (step.name !== "cleaning") onClose();
-      }}
-      className="m-auto w-[min(34rem,90vw)] border-3 border-double border-line-strong bg-bg p-5 text-ink backdrop:bg-bg/70"
+    <Dialog
+      title="Clean this folder"
+      subject={path}
+      locked={running}
+      onClose={onClose}
+      actions={
+        <>
+          {running ? (
+            <Button onClick={onStop}>Stop</Button>
+          ) : (
+            <Button autoFocus onClick={onClose}>
+              {step.name === "failed" ? "Close" : "Cancel"}
+            </Button>
+          )}
+          {(step.name === "checking" || step.name === "ready") && (
+            <Button
+              variant="danger"
+              disabled={step.name === "checking" || step.check.items === 0}
+              onClick={onConfirm}
+            >
+              Move to Recycle Bin
+            </Button>
+          )}
+        </>
+      }
     >
-      <h2 id="clean-title" className="text-lg font-bold">
-        Clean this folder
-      </h2>
-      <p className="mt-1 break-all text-muted select-text">{path}</p>
-      <div className="my-5 space-y-4">
-        {step.name === "checking" && <Loading label="Reading what is in it now" />}
-        {step.name === "ready" && <Contents check={step.check} />}
-        {step.name === "cleaning" && (
-          <p role="status" className="flex flex-wrap items-center gap-3">
-            <Meter
-              label="Progress"
-              percent={step.progress ? percentOf(step.progress.done, step.progress.total) : 0}
-              width={40}
-            />
-            {step.progress
-              ? `${step.progress.done.toLocaleString("en")} of ${step.progress.total.toLocaleString("en")}`
-              : "Starting"}
-          </p>
-        )}
-        {step.name === "failed" && (
-          <p role="alert" className="flex items-start gap-3 select-text">
-            <StatusTag status="error" /> {step.error.message}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        {step.name === "cleaning" ? (
-          <Button onClick={onStop}>Stop</Button>
-        ) : (
-          <Button autoFocus onClick={onClose}>
-            {step.name === "failed" ? "Close" : "Cancel"}
-          </Button>
-        )}
-        {(step.name === "checking" || step.name === "ready") && (
-          <Button
-            variant="danger"
-            disabled={step.name === "checking" || step.check.items === 0}
-            onClick={onConfirm}
-          >
-            Move to Recycle Bin
-          </Button>
-        )}
-      </div>
-    </dialog>
+      {step.name === "checking" && <Loading label="Reading what is in it now" />}
+      {step.name === "ready" && <Contents check={step.check} />}
+      {running && <CleanProgressMeter progress={step.progress} />}
+      {step.name === "failed" && (
+        <p role="alert" className="flex items-start gap-3 select-text">
+          <StatusTag status="error" /> {step.error.message}
+        </p>
+      )}
+    </Dialog>
+  );
+}
+
+export function CleanProgressMeter({ progress }: { progress: CleanProgress | null }) {
+  return (
+    <p role="status" className="flex flex-wrap items-center gap-3">
+      <Meter label="Progress" percent={progress ? percentOf(progress.done, progress.total) : 0} width={40} />
+      {progress
+        ? `${progress.done.toLocaleString("en")} of ${progress.total.toLocaleString("en")}`
+        : "Starting"}
+    </p>
   );
 }
 
