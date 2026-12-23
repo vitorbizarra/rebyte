@@ -9,7 +9,7 @@ use std::{
     fs, io,
     path::{Path, PathBuf},
     sync::{
-        Arc, Condvar, Mutex, MutexGuard, PoisonError,
+        Arc, Condvar, Mutex, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
     thread,
@@ -19,6 +19,7 @@ use std::{
 use crate::{
     errors::{AppError, AppResult},
     models::{FolderCrumb, FolderView, ItemKind, ScanProgress, ScanReport, StorageItem},
+    services::stop::{StopSwitch, lock},
 };
 
 const MAX_WORKERS: usize = 8;
@@ -38,7 +39,7 @@ const NESTED_MIN_FRACTION: u64 = 500;
 /// Holds the last finished scan and the switch that stops the running one.
 #[derive(Default)]
 pub struct Analyzer {
-    cancel: Mutex<Arc<AtomicBool>>,
+    stop: StopSwitch,
     tree: Mutex<Option<Tree>>,
 }
 
@@ -57,14 +58,11 @@ impl Analyzer {
 
     /// Stops whatever is running and returns the switch for what comes next.
     pub fn start(&self) -> Arc<AtomicBool> {
-        let cancel = Arc::new(AtomicBool::new(false));
-        std::mem::replace(&mut *lock(&self.cancel), Arc::clone(&cancel))
-            .store(true, Ordering::Relaxed);
-        cancel
+        self.stop.renew()
     }
 
     pub fn cancel(&self) {
-        lock(&self.cancel).store(true, Ordering::Relaxed);
+        self.stop.stop();
     }
 
     pub fn folder(&self, id: usize) -> AppResult<FolderView> {
@@ -95,11 +93,6 @@ impl Analyzer {
             None => Err(AppError::Internal("nothing has been scanned".into())),
         }
     }
-}
-
-/// The data behind these locks is valid between any two statements.
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn parse_root(path: &str) -> AppResult<PathBuf> {

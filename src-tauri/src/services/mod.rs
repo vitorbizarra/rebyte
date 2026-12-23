@@ -7,6 +7,7 @@ pub mod processes;
 #[cfg(windows)]
 mod recycle;
 pub mod startup;
+mod stop;
 pub mod storage;
 pub mod terminal;
 #[cfg(test)]
