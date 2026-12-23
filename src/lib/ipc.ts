@@ -67,6 +67,9 @@ export const ipc = {
   getRecycleBin: () => call<BinInfo>("get_recycle_bin"),
   openRecycleBin: () => call<void>("open_recycle_bin"),
   listProcesses: () => call<ProcessInfo[]>("list_processes"),
+  /** Raw pixels, four bytes each. */
+  getProcessIcon: (pid: number, startedAt: number) =>
+    call<ArrayBuffer>("get_process_icon", { pid, startedAt }),
   /** The start time makes sure it is still the same process. */
   endProcess: (pid: number, startedAt: number) => call<void>("end_process", { pid, startedAt }),
   updatesSupported: () => call<boolean>("updates_supported"),

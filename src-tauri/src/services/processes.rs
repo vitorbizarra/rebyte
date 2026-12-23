@@ -77,6 +77,19 @@ impl Processes {
         Ok(describe(&sampler.system, sampler.has_cpu))
     }
 
+    /// The icon of its program, as in `icons::of_program`.
+    pub fn icon(&self, pid: u32, started_at: u64) -> AppResult<Vec<u8>> {
+        let path = {
+            let guard = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            guard
+                .as_ref()
+                .and_then(|sampler| running(&sampler.system, Pid::from_u32(pid), started_at))
+                .and_then(known_path)
+                .map(Path::to_path_buf)
+        };
+        read_icon(&path.ok_or(AppError::Gone("This process has no known program file"))?)
+    }
+
     /// `started_at` tells the process apart from a later one with the same number.
     pub fn end(&self, pid: u32, started_at: u64) -> AppResult<()> {
         let mut system = new_system()?;
@@ -117,6 +130,16 @@ pub fn running_names() -> AppResult<HashSet<String>> {
         .values()
         .map(|process| process.name().to_string_lossy().to_lowercase())
         .collect())
+}
+
+#[cfg(windows)]
+fn read_icon(path: &Path) -> AppResult<Vec<u8>> {
+    super::icons::of_program(path).map_err(|e| AppError::Internal(e.to_string()))
+}
+
+#[cfg(not(windows))]
+fn read_icon(_: &Path) -> AppResult<Vec<u8>> {
+    Err(AppError::Internal("icons need Windows".into()))
 }
 
 fn new_system() -> AppResult<System> {
@@ -251,6 +274,16 @@ mod tests {
     fn never_reports_an_empty_path() {
         let list = Processes::default().list().unwrap();
         assert!(list.iter().all(|p| p.path.as_deref() != Some("")));
+    }
+
+    #[test]
+    fn finds_icons_only_for_processes_it_listed() {
+        let processes = Processes::default();
+        assert!(processes.icon(std::process::id(), 0).is_err());
+        let list = processes.list().unwrap();
+        let own = list.iter().find(|p| p.pid == std::process::id()).unwrap();
+        assert!(!processes.icon(own.pid, own.started_at).unwrap().is_empty());
+        assert!(processes.icon(own.pid, own.started_at + 1).is_err());
     }
 
     #[test]

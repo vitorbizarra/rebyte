@@ -38,6 +38,7 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `get_recycle_bin` | Items and size | On opening the Cleaner, and after cleaning |
 | `open_recycle_bin` | Nothing | On the button in the Cleaner |
 | `list_processes` | Running processes with CPU and memory | Every 1, 2, 5 or 10 s, only while Processes or Memory is open |
+| `get_process_icon` | Raw pixels of the icon of its program | Once per program, when Processes first shows it |
 | `end_process` | Nothing | On confirming |
 
 CPU load is the difference between two samples, so the first response has a null
@@ -91,7 +92,7 @@ Tauri 3 is in alpha, so the project stays on 2.x.
 | `tauri-plugin-updater` | Signed updates from GitHub Releases |
 | `sysinfo` | CPU, memory and drives. Only the `system` and `disk` features are enabled |
 | `winreg` | Startup entries |
-| `windows`, `windows-core` | Recycle Bin. The same versions Tauri uses |
+| `windows`, `windows-core` | Recycle Bin and program icons. The same versions Tauri uses |
 | `serde`, `thiserror` | Serialisation, error types |
 | `react`, `vite`, `tailwindcss`, `lucide-react` | UI, build, styling, icons |
 | `vitest` | Unit tests |
@@ -100,8 +101,8 @@ Navigation, state and charts are small enough not to need libraries.
 
 ## Safety
 
-- `unsafe` code is denied by lint, except in `services/recycle.rs`, which calls the
-  Windows shell.
+- `unsafe` code is denied by lint, except in `services/recycle.rs`, `icons.rs` and
+  `com.rs`, which call the Windows shell.
 - Files are only ever moved to the Recycle Bin. Windows deletes for good what the bin
   cannot take, so `recycle.rs` stops those deletions and the item stays.
 - `services/cleaner.rs` refuses whole drives, Windows, installed programs, user folders as

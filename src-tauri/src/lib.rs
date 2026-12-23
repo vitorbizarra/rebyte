@@ -64,6 +64,7 @@ pub fn run() {
             commands::get_recycle_bin,
             commands::open_recycle_bin,
             commands::list_processes,
+            commands::get_process_icon,
             commands::end_process,
             updater::updates_supported,
             updater::check_update,

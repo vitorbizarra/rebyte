@@ -2,7 +2,10 @@
 
 use std::sync::{Arc, atomic::AtomicBool};
 
-use tauri::{State, ipc::Channel};
+use tauri::{
+    State,
+    ipc::{Channel, Response},
+};
 
 use crate::{
     errors::{AppError, AppResult},
@@ -173,6 +176,17 @@ pub async fn open_recycle_bin() -> AppResult<()> {
 pub async fn list_processes(processes: State<'_, Arc<Processes>>) -> AppResult<Vec<ProcessInfo>> {
     let processes = Arc::clone(&processes);
     blocking(move || processes.list()).await
+}
+
+/// Raw pixels, because JSON would make them several times larger.
+#[tauri::command]
+pub async fn get_process_icon(
+    pid: u32,
+    started_at: u64,
+    processes: State<'_, Arc<Processes>>,
+) -> AppResult<Response> {
+    let processes = Arc::clone(&processes);
+    blocking(move || processes.icon(pid, started_at).map(Response::new)).await
 }
 
 #[tauri::command]

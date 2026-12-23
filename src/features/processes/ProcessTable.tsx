@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/Button";
 import { formatBytes, formatLoad } from "../../lib/format";
 import type { Sort, SortKey } from "../../lib/processes";
 import type { ProcessInfo } from "../../types/system";
+import { ProcessIcon } from "./ProcessIcon";
 
 const COLUMNS: { key: SortKey; label: string; className: string }[] = [
   { key: "name", label: "Name", className: "" },
@@ -64,9 +65,10 @@ export function ProcessTable({ processes, all, sort, onSort, onEnd }: ProcessTab
                   <button
                     type="button"
                     aria-expanded={expanded}
-                    className="block w-full truncate text-left focus-visible:-outline-offset-1"
+                    className="flex w-full items-center gap-2.5 text-left focus-visible:-outline-offset-1"
                   >
-                    {process.name}
+                    <ProcessIcon process={process} />
+                    <span className="truncate">{process.name}</span>
                   </button>
                 </td>
                 <td className="text-right text-muted">{process.pid}</td>
