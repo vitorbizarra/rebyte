@@ -36,7 +36,7 @@ export function DriveTable({ drives }: { drives: DriveInfo[] }) {
                 <Meter
                   label={`${drive.mountPoint} usage`}
                   percent={percent}
-                  width={20}
+                  width={40}
                   level={diskLevel(percent)}
                 />
                 <span className="ml-2 inline-block w-9 text-right">{formatPercent(percent)}</span>

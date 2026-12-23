@@ -77,7 +77,7 @@ function Progress({ updater }: { updater: Updater }) {
       )}
       {phase === "downloading" && (
         <p className="flex gap-3">
-          <Meter label="Download progress" percent={percent} width={30} /> {formatPercent(percent)}
+          <Meter label="Download progress" percent={percent} width={60} /> {formatPercent(percent)}
         </p>
       )}
       {phase === "ready" && (

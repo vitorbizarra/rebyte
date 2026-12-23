@@ -20,7 +20,7 @@ export function SettingsPage({ settings, updater, onChange }: SettingsPageProps)
             {REFRESH_OPTIONS.map((ms) => (
               <label
                 key={ms}
-                className="rounded-sm border border-line px-3 py-1.5 text-muted transition-colors duration-100 hover:text-ink has-checked:border-accent has-checked:text-ink has-focus-visible:outline has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+                className="border border-line-strong px-3 py-1.5 text-muted transition-colors duration-100 hover:text-ink has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
               >
                 <input
                   type="radio"

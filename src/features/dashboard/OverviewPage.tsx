@@ -25,7 +25,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (id: SectionId) => vo
 
   return (
     <Page title="Overview" aside={machine.join(" · ")}>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <CpuPanel />
         <MemoryPanel />
       </div>
@@ -34,7 +34,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (id: SectionId) => vo
           {(data) => <DriveTable drives={data} />}
         </ResourceView>
       </Panel>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <StatusPanel />
         <Panel title="Quick actions">
           <div className="flex flex-col items-start gap-2">
@@ -114,7 +114,7 @@ function MemoryPanel() {
             <div className="space-y-4">
               <div className="flex items-baseline gap-4">
                 <span className="text-xl font-bold">{formatPercent(percent)}</span>
-                <Meter label="Memory usage" percent={percent} width={20} level={memoryLevel(percent)} />
+                <Meter label="Memory usage" percent={percent} width={40} level={memoryLevel(percent)} />
               </div>
               <HistoryChart
                 label="Memory usage"
@@ -165,7 +165,7 @@ function StatusPanel() {
 
 function StatusRow({ status, name, children }: { status: Status; name: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[5.75rem_6.25rem_1fr] gap-2">
+    <div className="grid grid-cols-[4.75rem_6.25rem_1fr] gap-2">
       <dt className="col-start-2 row-start-1">{name}</dt>
       <dd className="col-start-1 row-start-1">
         <StatusTag status={status} />

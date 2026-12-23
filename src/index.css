@@ -18,13 +18,14 @@
 
 @theme {
   --color-*: initial;
-  --color-bg: #101311;
-  --color-surface: #181d19;
-  --color-elevated: #242b25;
-  --color-line: #303a31;
+  --color-bg: #0a0a0c;
+  --color-surface: #141416;
+  --color-elevated: #242428;
+  --color-line: #2a2a2e;
+  --color-line-strong: #58575b;
   --color-accent: #72db99;
-  --color-ink: #d5ded6;
-  --color-muted: #818d83;
+  --color-ink: #edede8;
+  --color-muted: #9b9a93;
   /* Status only, and always next to a text label. */
   --color-warn: #e8b04b;
   --color-danger: #e5645a;
@@ -45,7 +46,6 @@
   --text-xl--line-height: 2.25rem;
 
   --radius-*: initial;
-  --radius-sm: 2px;
 }
 
 @layer base {
@@ -87,6 +87,11 @@
 }
 .ring-spin rect {
   animation: bit 1.2s linear infinite;
+}
+
+/* 2px strokes with 2px between them, in the text colour. */
+.ticks {
+  background: repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 4px);
 }
 
 @media (prefers-reduced-motion: reduce) {

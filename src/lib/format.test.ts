@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diskLevel, formatBytes, formatUptime, meterCells, percentOf } from "./format";
+import { diskLevel, formatBytes, formatUptime, meterTicks, percentOf } from "./format";
 
 describe("formatBytes", () => {
   it.each([
@@ -11,20 +11,14 @@ describe("formatBytes", () => {
   ])("%d -> %s", (bytes, text) => expect(formatBytes(bytes)).toBe(text));
 });
 
-describe("meterCells", () => {
-  const filled = (percent: number) => meterCells(percent, 10).filled.length;
+describe("meterTicks", () => {
+  const lit = (percent: number) => meterTicks(percent, 10);
 
-  it("keeps a constant width", () => {
-    for (let p = 0; p <= 100; p++) {
-      const cells = meterCells(p, 10);
-      expect(cells.filled.length + cells.empty.length).toBe(10);
-    }
-  });
   it("only looks empty or full at the true ends", () => {
-    expect([0, 0.4, 60, 99.6, 100].map(filled)).toEqual([0, 1, 6, 9, 10]);
+    expect([0, 0.4, 60, 99.6, 100].map(lit)).toEqual([0, 1, 6, 9, 10]);
   });
   it("clamps out-of-range input", () => {
-    expect([-5, 140].map(filled)).toEqual([0, 10]);
+    expect([-5, 140].map(lit)).toEqual([0, 10]);
   });
 });
 

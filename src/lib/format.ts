@@ -29,14 +29,14 @@ export function formatUptime(seconds: number): string {
   return `${minutes}m`;
 }
 
-/** Splits a text meter into its filled and empty runs. */
-export function meterCells(percent: number, width: number): { filled: string; empty: string } {
+/** How many of a meter's ticks are lit. */
+export function meterTicks(percent: number, width: number): number {
   const clamped = Math.min(100, Math.max(0, percent));
   let count = Math.round((clamped / 100) * width);
   // Only a true 0 or 100 may look empty or full.
   if (clamped > 0) count = Math.max(1, count);
   if (clamped < 100) count = Math.min(width - 1, count);
-  return { filled: "█".repeat(count), empty: "░".repeat(width - count) };
+  return count;
 }
 
 export type Level = "normal" | "warn" | "danger";

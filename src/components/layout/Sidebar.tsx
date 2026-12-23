@@ -15,16 +15,24 @@ interface SidebarProps {
 
 export function Sidebar({ current, newVersion, onNavigate, onOpenPalette }: SidebarProps) {
   return (
-    <aside className="flex w-56 shrink-0 flex-col overflow-y-auto border-r border-line bg-surface">
+    <aside className="flex w-56 shrink-0 flex-col overflow-y-auto border-r border-line">
       <div className="flex items-center gap-3 px-4 pt-5 pb-4">
         <Mark size={24} />
         <span className="text-base font-bold">rebyte</span>
         <span className="ml-auto text-xs text-muted">v{version}</span>
       </div>
 
+      <button
+        type="button"
+        onClick={onOpenPalette}
+        className="mx-2 mb-3 flex items-center justify-between border border-line-strong px-2 py-1.5 text-muted transition-colors duration-100 hover:border-ink hover:text-ink"
+      >
+        Jump to <kbd className="bg-elevated px-1 text-xs">Ctrl+K</kbd>
+      </button>
+
       <nav aria-label="Main" className="flex-1 px-2">
         {(["Workspace", "Application"] as const).map((group) => (
-          <div key={group} className="border-t border-line py-3">
+          <div key={group} className="pt-2 pb-3">
             <h2 className="px-2 pb-1.5 text-xs text-muted">{group}</h2>
             <ul>
               {SECTIONS.map(
@@ -37,13 +45,12 @@ export function Sidebar({ current, newVersion, onNavigate, onOpenPalette }: Side
                         aria-keyshortcuts={`Control+${index + 1}`}
                         title={`${label} (Ctrl+${index + 1})`}
                         onClick={() => onNavigate(id)}
-                        className="group flex w-full items-center gap-3 rounded-sm px-2 py-1.5 text-muted transition-colors duration-100 hover:text-ink focus-visible:-outline-offset-1 aria-[current]:bg-elevated aria-[current]:text-ink"
+                        className="flex w-full items-center gap-3 px-2 py-1.5 text-muted transition-colors duration-100 hover:text-ink focus-visible:-outline-offset-1 aria-[current]:bg-ink aria-[current]:font-medium aria-[current]:text-bg"
                       >
                         <Icon
                           size={16}
                           strokeWidth={1.5}
                           aria-hidden="true"
-                          className="group-aria-[current]:text-accent"
                         />
                         {label}
                       </button>
@@ -65,13 +72,6 @@ export function Sidebar({ current, newVersion, onNavigate, onOpenPalette }: Side
         </button>
       )}
       <LiveReadout />
-      <button
-        type="button"
-        onClick={onOpenPalette}
-        className="flex items-center justify-between border-t border-line px-4 py-3 text-muted transition-colors duration-100 hover:text-ink focus-visible:-outline-offset-1"
-      >
-        Commands <kbd className="text-xs">Ctrl+K</kbd>
-      </button>
     </aside>
   );
 }

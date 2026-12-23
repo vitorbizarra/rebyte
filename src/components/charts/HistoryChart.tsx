@@ -95,7 +95,7 @@ export function HistoryChart({ label, points, heightClass = "h-28" }: HistoryCha
               style={{ left: `${leftPercent}%`, top: `${100 - active.value}%` }}
             />
             <div
-              className={`pointer-events-none absolute top-1 whitespace-nowrap rounded-sm border border-line bg-elevated px-2 py-0.5 text-xs text-muted ${leftPercent > 50 ? "-translate-x-full -ml-2" : "ml-2"}`}
+              className={`pointer-events-none absolute top-1 whitespace-nowrap border border-line bg-elevated px-2 py-0.5 text-xs text-muted ${leftPercent > 50 ? "-translate-x-full -ml-2" : "ml-2"}`}
               style={{ left: `${leftPercent}%` }}
               aria-live="polite"
             >

@@ -50,7 +50,7 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
       }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       onKeyDown={onKeyDown}
-      className="mx-auto mt-[14vh] w-[min(34rem,90vw)] rounded-sm border border-line bg-surface p-0 text-ink backdrop:bg-bg/70"
+      className="mx-auto mt-[14vh] w-[min(34rem,90vw)] border-3 border-double border-line-strong bg-bg p-0 text-ink backdrop:bg-bg/70"
     >
       <label className="flex items-center gap-3 border-b border-line px-4 py-3">
         <span aria-hidden="true" className="font-bold text-accent">
@@ -82,10 +82,10 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
             aria-selected={index === selected}
             onPointerMove={() => setSelected(index)}
             onClick={() => execute(command)}
-            className="flex justify-between rounded-sm px-2 py-1.5 text-muted aria-selected:bg-elevated aria-selected:text-ink"
+            className="flex justify-between px-2 py-1.5 text-muted aria-selected:bg-ink aria-selected:text-bg"
           >
             {command.label}
-            {command.hint && <kbd className="text-xs leading-5 text-muted">{command.hint}</kbd>}
+            {command.hint && <kbd className="text-xs leading-5">{command.hint}</kbd>}
           </li>
         ))}
         {matches.length === 0 && <li className="px-2 py-1.5 text-muted">No matching command</li>}

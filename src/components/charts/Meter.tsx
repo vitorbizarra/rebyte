@@ -1,21 +1,23 @@
-import { formatPercent, type Level, meterCells } from "../../lib/format";
+import { formatPercent, type Level, meterTicks } from "../../lib/format";
 
 const FILL: Record<Level, string> = {
   normal: "text-accent",
   warn: "text-warn",
   danger: "text-danger",
 };
+/** A tick and the space after it. Matches `.ticks` in index.css. */
+const PITCH = 4;
 
 interface MeterProps {
   label: string;
   percent: number;
-  /** Number of character cells. */
+  /** Number of ticks. */
   width?: number;
   level?: Level;
 }
 
-export function Meter({ label, percent, width = 10, level = "normal" }: MeterProps) {
-  const { filled, empty } = meterCells(percent, width);
+export function Meter({ label, percent, width = 20, level = "normal" }: MeterProps) {
+  const filled = meterTicks(percent, width);
   return (
     <span
       role="meter"
@@ -24,10 +26,10 @@ export function Meter({ label, percent, width = 10, level = "normal" }: MeterPro
       aria-valuemax={100}
       aria-valuenow={Math.round(percent)}
       aria-valuetext={formatPercent(percent)}
-      className="whitespace-pre text-muted"
+      className="inline-flex h-3 shrink-0 self-center align-middle"
     >
-      [<span className={FILL[level]}>{filled}</span>
-      <span className="text-line">{empty}</span>]
+      <span className={`ticks ${FILL[level]}`} style={{ width: filled * PITCH }} />
+      <span className="ticks text-line-strong" style={{ width: (width - filled) * PITCH }} />
     </span>
   );
 }

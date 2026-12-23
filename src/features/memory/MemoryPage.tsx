@@ -19,7 +19,7 @@ export function MemoryPage() {
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <span className="text-xl font-bold">{formatPercent(percent)}</span>
-                  <Meter label="Memory usage" percent={percent} width={40} level={memoryLevel(percent)} />
+                  <Meter label="Memory usage" percent={percent} width={80} level={memoryLevel(percent)} />
                 </div>
                 <MemoryFigures memory={memory} />
                 <HistoryChart
