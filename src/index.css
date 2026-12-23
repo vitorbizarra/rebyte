@@ -85,8 +85,18 @@
     opacity: 0.12;
   }
 }
-.ring-spin rect {
+.ring-spin > * {
   animation: bit 1.2s linear infinite;
+}
+
+/* Arcs appear clockwise when a folder opens. */
+@keyframes arc-in {
+  from {
+    opacity: 0;
+  }
+}
+.arc-in {
+  animation: arc-in 160ms ease-out backwards;
 }
 
 /* 2px strokes with 2px between them, in the text colour. */

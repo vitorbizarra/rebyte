@@ -29,6 +29,12 @@ export function formatUptime(seconds: number): string {
   return `${minutes}m`;
 }
 
+/** A share for lists of many parts, where rounding down to 0% would hide small ones. */
+export function formatShare(part: number, total: number): string {
+  const percent = percentOf(part, total);
+  return percent > 0 && percent < 1 ? "<1%" : formatPercent(percent);
+}
+
 /** How many of a meter's ticks are lit. */
 export function meterTicks(percent: number, width: number): number {
   const clamped = Math.min(100, Math.max(0, percent));

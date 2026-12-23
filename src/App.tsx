@@ -9,6 +9,7 @@ import { ProcessesPage } from "./features/processes/ProcessesPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { StartupPage } from "./features/startup/StartupPage";
 import { StoragePage } from "./features/storage/StoragePage";
+import { useExplorer } from "./hooks/useExplorer";
 import { useSettings } from "./hooks/useSettings";
 import { SystemProvider, useSystem } from "./hooks/useSystem";
 import { useUpdater } from "./hooks/useUpdater";
@@ -38,6 +39,7 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
   const [section, setSection] = useState<SectionId>("overview");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { refreshAll } = useSystem();
+  const explorer = useExplorer();
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -80,7 +82,7 @@ function Shell({ newVersion, renderSettings }: ShellProps) {
     overview: () => <OverviewPage onNavigate={setSection} />,
     cleaner: () => <CleanerPage />,
     memory: () => <MemoryPage />,
-    storage: () => <StoragePage />,
+    storage: () => <StoragePage explorer={explorer} />,
     processes: () => <ProcessesPage />,
     startup: () => <StartupPage />,
     settings: renderSettings,

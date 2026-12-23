@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diskLevel, formatBytes, formatUptime, meterTicks, percentOf } from "./format";
+import { diskLevel, formatBytes, formatShare, formatUptime, meterTicks, percentOf } from "./format";
 
 describe("formatBytes", () => {
   it.each([
@@ -20,6 +20,10 @@ describe("meterTicks", () => {
   it("clamps out-of-range input", () => {
     expect([-5, 140].map(lit)).toEqual([0, 10]);
   });
+});
+
+it("never rounds a share down to nothing", () => {
+  expect([0, 1, 10, 1000].map((part) => formatShare(part, 1000))).toEqual(["0%", "<1%", "1%", "100%"]);
 });
 
 it("formats uptime at each scale", () => {

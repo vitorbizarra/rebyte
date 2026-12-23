@@ -12,7 +12,7 @@ v0.1.0 is the application foundation.
 |---|---|
 | Overview | Live CPU, memory, drives and startup count |
 | Memory | Live usage and history. Process list not built |
-| Storage | Drives and capacity. Folder analyzer not built |
+| Storage | Drives, capacity, and a ring to explore what fills a drive or folder |
 | Startup | Read-only list from the registry and Startup folders |
 | Settings, About | Working |
 | Cleaner, Processes | Not built. The pages say so |
@@ -56,6 +56,7 @@ cargo test
 | Ctrl+K | Command palette |
 | Ctrl+1 to Ctrl+8 | Open a section |
 | Left and Right on a focused chart | Inspect samples |
+| Arrows, Enter and Backspace on the storage ring | Move around, open a folder, go back up |
 
 See [docs/architecture.md](docs/architecture.md) for the design and the backend
 decision, and [docs/roadmap.md](docs/roadmap.md) for what comes next.

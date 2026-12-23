@@ -2,7 +2,10 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import type {
   AppError,
   DriveInfo,
+  FolderView,
   ResourceSnapshot,
+  ScanProgress,
+  ScanReport,
   StartupReport,
   SystemInfo,
   UpdateInfo,
@@ -30,6 +33,11 @@ export const ipc = {
   getResourceSnapshot: () => call<ResourceSnapshot>("get_resource_snapshot"),
   listDrives: () => call<DriveInfo[]>("list_drives"),
   listStartupEntries: () => call<StartupReport>("list_startup_entries"),
+  /** Rejects with kind "cancelled" when stopped, or replaced by a newer scan. */
+  scanFolder: (path: string, onProgress: (progress: ScanProgress) => void) =>
+    call<ScanReport>("scan_folder", { path, onProgress: new Channel<ScanProgress>(onProgress) }),
+  cancelScan: () => call<void>("cancel_scan"),
+  getFolder: (id: number) => call<FolderView>("get_folder", { id }),
   updatesSupported: () => call<boolean>("updates_supported"),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   downloadUpdate: (onProgress: (percent: number) => void) =>

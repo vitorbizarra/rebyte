@@ -1,14 +1,15 @@
 # Roadmap
 
 1. **Foundation** (v0.1.0): design system, navigation, live CPU, memory and drives,
-   read-only startup list, signed updates.
+   read-only startup list, storage explorer, signed updates.
 2. **Cleaner**: scan, categories, selection, confirmation, cleanup.
-3. **Storage analyzer**, **Memory** processes, **Processes**, **Startup** changes.
+3. **Memory** processes, **Processes**, **Startup** changes.
 
-## Storage analyzer: disk ring
+## Storage explorer: disk ring (built)
 
 A ring chart of what fills a drive or folder. Suggested after seeing the Space Lens in
-Clean Uai; the design and code here are Rebyte's own.
+Clean Uai, and drawn with radial ticks like the charts on indx.co. The code here is
+Rebyte's own.
 
 - The centre is the current folder and its size. Each ring outwards is one folder
   level, and a longer arc means more space.

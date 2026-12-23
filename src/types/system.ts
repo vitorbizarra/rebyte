@@ -59,6 +59,44 @@ export interface UpdateInfo {
 }
 
 export interface AppError {
-  kind: "systemInfo" | "io" | "permissionDenied" | "update" | "internal" | "backendUnavailable";
+  kind: "systemInfo" | "io" | "permissionDenied" | "update" | "invalidPath" | "cancelled" | "internal" | "backendUnavailable";
   message: string;
+}
+
+export interface ScanProgress {
+  files: number;
+  folders: number;
+  bytes: number;
+  path: string | null;
+}
+
+export interface StorageItem {
+  /** Only folders can be opened. */
+  id: number | null;
+  kind: "folder" | "file" | "other";
+  /** Empty for "other". */
+  name: string;
+  sizeBytes: number;
+  /** Files inside a folder, or items grouped into "other". */
+  count: number;
+  unreadable: boolean;
+  children: StorageItem[];
+}
+
+export interface FolderView {
+  id: number;
+  path: string;
+  /** From the scanned folder down to this one, both included. */
+  ancestors: { id: number; name: string }[];
+  sizeBytes: number;
+  files: number;
+  folders: number;
+  unreadable: boolean;
+  /** Largest first. */
+  items: StorageItem[];
+}
+
+export interface ScanReport {
+  folder: FolderView;
+  unreadableFolders: number;
 }

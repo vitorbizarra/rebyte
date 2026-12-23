@@ -25,12 +25,27 @@ report minimising to the page, so the backend sends a `window-minimized` event.
 | `get_resource_snapshot` | CPU, memory, uptime | Every 1, 2, 5 or 10 s |
 | `list_drives` | Drives and capacity | Every 30 s |
 | `list_startup_entries` | Entries and warnings | Once, and on refresh |
+| `scan_folder` | The scanned folder, with progress through a channel | When the user starts a scan |
+| `cancel_scan` | Nothing | On Cancel |
+| `get_folder` | One folder of the last scan, three levels deep | On opening a folder |
 
 CPU load is the difference between two samples, so the first response has a null
 `usagePercent`, as does the first one after a pause of more than 15 seconds.
 
-Long operations, starting with the Cleaner's scan, should report progress through
-a `tauri::ipc::Channel` passed to the command.
+Long operations report progress through a `tauri::ipc::Channel` passed to the command.
+
+## Storage scan
+
+`services/analyzer.rs` lists folders on up to eight threads and keeps the tree of the
+last finished scan in memory. Files are stored by name only when they are at least 1 MB
+or among the ten largest in their folder; the rest are counted. The scan only reads
+names and sizes. It does not follow junctions or symbolic links, and counts files that
+exist only in the cloud as zero.
+
+Sizes are file lengths. A file with several hard links, common in `C:\Windows\WinSxS`,
+counts once per link, and a compressed file counts at full size.
+
+`src/lib/ring.ts` turns a folder into arcs and is tested without a browser.
 
 ## Updates
 

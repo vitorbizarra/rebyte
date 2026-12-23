@@ -45,11 +45,11 @@ export function OverviewPage({ onNavigate }: { onNavigate: (id: SectionId) => vo
               Scanning isn't built yet. It arrives with the Cleaner.
             </p>
             <div className="flex flex-wrap gap-2">
+              <Button variant="primary" onClick={() => onNavigate("storage")}>
+                <HardDrive size={16} strokeWidth={1.5} aria-hidden="true" /> Explore storage
+              </Button>
               <Button onClick={() => onNavigate("cleaner")}>
                 <FolderSearch size={16} strokeWidth={1.5} aria-hidden="true" /> Open Cleaner
-              </Button>
-              <Button onClick={() => onNavigate("storage")}>
-                <HardDrive size={16} strokeWidth={1.5} aria-hidden="true" /> Open Storage Analyzer
               </Button>
             </div>
           </div>
